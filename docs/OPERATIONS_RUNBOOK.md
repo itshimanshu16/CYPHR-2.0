@@ -1,6 +1,16 @@
 # Cypher 2.0 — Operations Runbook
 
-> **Status:** Initial operating plan. Exact provider settings, commands and recovery objectives must be verified during implementation and before public launch.
+> **Status:** Gate 1 local commands and CI workflow verified (26 December 2026). Hosting preview, database, backups, monitoring and recovery objectives remain pending Gate 2+ setup.
+
+## Verified local & CI commands (Gate 1)
+
+- Local install: `npm install` (CI uses `npm ci` on Node 22)
+- Dev server: `npm run dev` (Vite + TanStack Start + local Netlify emulation)
+- Full verification: `npm run check` (`typecheck`, `lint`, `format:check`, `test`, `build`)
+- Browser smoke tests: `npm run test:e2e` (after `npx playwright install chromium`)
+- Build output: `dist/client` (published by `netlify.toml`), `dist/server`, and `.netlify/v1/functions/netlify-vite-plugin.mjs`
+- CI workflow: `.github/workflows/ci.yml` (runs on push/PR to `main`)
+- Engine note: Node `>=22.12.0` required; local `v22.17.0` works cleanly, though two transitive packages (`hashery`, `hookified`) emit an `EBADENGINE` warning asking for `>=22.18.0`.
 
 ## 1. Environments
 

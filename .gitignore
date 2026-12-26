@@ -10,6 +10,7 @@ build/
 .output/
 .vercel/
 .netlify/
+.tanstack/
 
 # Local environment and secrets
 .env
