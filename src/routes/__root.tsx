@@ -85,6 +85,18 @@ function RootLayout() {
               >
                 Community
               </Link>
+              <Link
+                to="/beefs"
+                className="whitespace-nowrap rounded-sm px-1.5 py-1 text-text-secondary transition-colors hover:text-text-primary sm:px-2 [&.active]:text-text-primary [&.active]:underline [&.active]:decoration-accent [&.active]:underline-offset-4"
+              >
+                Beefs
+              </Link>
+              <Link
+                to="/rankings"
+                className="whitespace-nowrap rounded-sm px-1.5 py-1 text-text-secondary transition-colors hover:text-text-primary sm:px-2 [&.active]:text-text-primary [&.active]:underline [&.active]:decoration-accent [&.active]:underline-offset-4"
+              >
+                Rankings
+              </Link>
               {isAdmin ? (
                 <Link
                   to="/admin"

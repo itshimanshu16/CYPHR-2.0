@@ -39,6 +39,14 @@ test.describe('Application smoke tests', () => {
     await expect(page).toHaveURL(/\/community/)
     await expect(page.getByRole('heading', { name: /DHH Feed/i })).toBeVisible()
 
+    await page.getByRole('link', { name: 'Beefs', exact: true }).click()
+    await expect(page).toHaveURL(/\/beefs/)
+    await expect(page.getByRole('heading', { name: /Documented DHH Rivalries/i })).toBeVisible()
+
+    await page.getByRole('link', { name: 'Rankings', exact: true }).click()
+    await expect(page).toHaveURL(/\/rankings/)
+    await expect(page.getByRole('heading', { name: /Community Charts/i })).toBeVisible()
+
     await page.getByRole('link', { name: 'Status', exact: true }).click()
     await expect(page).toHaveURL(/\/health$/)
     await expect(page.getByRole('heading', { name: 'System Status' })).toBeVisible()

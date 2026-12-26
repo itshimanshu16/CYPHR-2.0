@@ -14,9 +14,12 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as RankingsRouteImport } from './routes/rankings'
 import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
 import { Route as ArtistsSlugRouteImport } from './routes/artists.$slug'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as BeefsIndexRouteImport } from './routes/beefs.index'
+import { Route as BeefsSlugRouteImport } from './routes/beefs.$slug'
 import { Route as CommunityIndexRouteImport } from './routes/community.index'
 import { Route as CommunityPostIdRouteImport } from './routes/community.$postId'
 import { Route as SongsIndexRouteImport } from './routes/songs.index'
@@ -47,6 +50,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RankingsRoute = RankingsRouteImport.update({
+  id: '/rankings',
+  path: '/rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArtistsIndexRoute = ArtistsIndexRouteImport.update({
   id: '/artists/',
   path: '/artists/',
@@ -60,6 +68,16 @@ const ArtistsSlugRoute = ArtistsSlugRouteImport.update({
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BeefsIndexRoute = BeefsIndexRouteImport.update({
+  id: '/beefs/',
+  path: '/beefs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BeefsSlugRoute = BeefsSlugRouteImport.update({
+  id: '/beefs/$slug',
+  path: '/beefs/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityIndexRoute = CommunityIndexRouteImport.update({
@@ -89,11 +107,14 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
+  '/rankings': typeof RankingsRoute
   '/artists/$slug': typeof ArtistsSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/beefs/$slug': typeof BeefsSlugRoute
   '/community/$postId': typeof CommunityPostIdRoute
   '/songs/$slug': typeof SongsSlugRoute
   '/artists/': typeof ArtistsIndexRoute
+  '/beefs/': typeof BeefsIndexRoute
   '/community/': typeof CommunityIndexRoute
   '/songs/': typeof SongsIndexRoute
 }
@@ -103,11 +124,14 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
+  '/rankings': typeof RankingsRoute
   '/artists/$slug': typeof ArtistsSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/beefs/$slug': typeof BeefsSlugRoute
   '/community/$postId': typeof CommunityPostIdRoute
   '/songs/$slug': typeof SongsSlugRoute
   '/artists': typeof ArtistsIndexRoute
+  '/beefs': typeof BeefsIndexRoute
   '/community': typeof CommunityIndexRoute
   '/songs': typeof SongsIndexRoute
 }
@@ -118,11 +142,14 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
+  '/rankings': typeof RankingsRoute
   '/artists/$slug': typeof ArtistsSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/beefs/$slug': typeof BeefsSlugRoute
   '/community/$postId': typeof CommunityPostIdRoute
   '/songs/$slug': typeof SongsSlugRoute
   '/artists/': typeof ArtistsIndexRoute
+  '/beefs/': typeof BeefsIndexRoute
   '/community/': typeof CommunityIndexRoute
   '/songs/': typeof SongsIndexRoute
 }
@@ -134,11 +161,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/health'
     | '/login'
+    | '/rankings'
     | '/artists/$slug'
     | '/auth/callback'
+    | '/beefs/$slug'
     | '/community/$postId'
     | '/songs/$slug'
     | '/artists/'
+    | '/beefs/'
     | '/community/'
     | '/songs/'
   fileRoutesByTo: FileRoutesByTo
@@ -148,11 +178,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/health'
     | '/login'
+    | '/rankings'
     | '/artists/$slug'
     | '/auth/callback'
+    | '/beefs/$slug'
     | '/community/$postId'
     | '/songs/$slug'
     | '/artists'
+    | '/beefs'
     | '/community'
     | '/songs'
   id:
@@ -162,11 +195,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/health'
     | '/login'
+    | '/rankings'
     | '/artists/$slug'
     | '/auth/callback'
+    | '/beefs/$slug'
     | '/community/$postId'
     | '/songs/$slug'
     | '/artists/'
+    | '/beefs/'
     | '/community/'
     | '/songs/'
   fileRoutesById: FileRoutesById
@@ -177,11 +213,14 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   HealthRoute: typeof HealthRoute
   LoginRoute: typeof LoginRoute
+  RankingsRoute: typeof RankingsRoute
   ArtistsSlugRoute: typeof ArtistsSlugRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  BeefsSlugRoute: typeof BeefsSlugRoute
   CommunityPostIdRoute: typeof CommunityPostIdRoute
   SongsSlugRoute: typeof SongsSlugRoute
   ArtistsIndexRoute: typeof ArtistsIndexRoute
+  BeefsIndexRoute: typeof BeefsIndexRoute
   CommunityIndexRoute: typeof CommunityIndexRoute
   SongsIndexRoute: typeof SongsIndexRoute
 }
@@ -223,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rankings': {
+      id: '/rankings'
+      path: '/rankings'
+      fullPath: '/rankings'
+      preLoaderRoute: typeof RankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/artists/': {
       id: '/artists/'
       path: '/artists'
@@ -242,6 +288,20 @@ declare module '@tanstack/react-router' {
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/beefs/': {
+      id: '/beefs/'
+      path: '/beefs'
+      fullPath: '/beefs/'
+      preLoaderRoute: typeof BeefsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/beefs/$slug': {
+      id: '/beefs/$slug'
+      path: '/beefs/$slug'
+      fullPath: '/beefs/$slug'
+      preLoaderRoute: typeof BeefsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/community/': {
@@ -281,11 +341,14 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   HealthRoute: HealthRoute,
   LoginRoute: LoginRoute,
+  RankingsRoute: RankingsRoute,
   ArtistsSlugRoute: ArtistsSlugRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  BeefsSlugRoute: BeefsSlugRoute,
   CommunityPostIdRoute: CommunityPostIdRoute,
   SongsSlugRoute: SongsSlugRoute,
   ArtistsIndexRoute: ArtistsIndexRoute,
+  BeefsIndexRoute: BeefsIndexRoute,
   CommunityIndexRoute: CommunityIndexRoute,
   SongsIndexRoute: SongsIndexRoute,
 }

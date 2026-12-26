@@ -15,6 +15,10 @@ export type ReportTargetType = 'post' | 'comment' | 'review'
 export type ReportReason =
   'spam' | 'harassment' | 'hate' | 'misinformation' | 'impersonation' | 'copyright' | 'other'
 export type ReportStatus = 'open' | 'dismissed' | 'actioned'
+export type BeefStatus = 'ongoing' | 'inactive' | 'resolved'
+export type ClaimType =
+  'documented_fact' | 'public_statement' | 'media_report' | 'lyric_reference' | 'allegation'
+export type DatePrecision = 'day' | 'month' | 'year' | 'approx'
 
 /**
  * Hand-maintained types matching supabase/migrations/20261226* and 20261227*.
@@ -431,6 +435,161 @@ export interface Database {
         }
         Relationships: []
       }
+      beefs: {
+        Row: {
+          id: string
+          slug: string
+          title: string
+          summary: string
+          origin_context: string | null
+          period_label: string | null
+          status: BeefStatus
+          content_status: ContentStatus
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          slug: string
+          title: string
+          summary: string
+          origin_context?: string | null
+          period_label?: string | null
+          status?: BeefStatus
+          content_status?: ContentStatus
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          slug?: string
+          title?: string
+          summary?: string
+          origin_context?: string | null
+          period_label?: string | null
+          status?: BeefStatus
+          content_status?: ContentStatus
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      beef_artists: {
+        Row: {
+          beef_id: string
+          artist_id: string
+          side_label: string | null
+        }
+        Insert: {
+          beef_id: string
+          artist_id: string
+          side_label?: string | null
+        }
+        Update: {
+          side_label?: string | null
+        }
+        Relationships: []
+      }
+      beef_tracks: {
+        Row: {
+          beef_id: string
+          song_id: string
+          context_note: string | null
+          position: number
+        }
+        Insert: {
+          beef_id: string
+          song_id: string
+          context_note?: string | null
+          position?: number
+        }
+        Update: {
+          context_note?: string | null
+          position?: number
+        }
+        Relationships: []
+      }
+      beef_timeline_events: {
+        Row: {
+          id: string
+          beef_id: string
+          event_date: string | null
+          date_precision: DatePrecision
+          title: string
+          summary: string
+          claim_type: ClaimType
+          source_title: string | null
+          source_url: string | null
+          position: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          beef_id: string
+          event_date?: string | null
+          date_precision?: DatePrecision
+          title: string
+          summary: string
+          claim_type?: ClaimType
+          source_title?: string | null
+          source_url?: string | null
+          position?: number
+          created_at?: string
+        }
+        Update: {
+          event_date?: string | null
+          date_precision?: DatePrecision
+          title?: string
+          summary?: string
+          claim_type?: ClaimType
+          source_title?: string | null
+          source_url?: string | null
+          position?: number
+        }
+        Relationships: []
+      }
+      beef_polls: {
+        Row: {
+          id: string
+          beef_id: string
+          question: string
+          options: string[]
+          is_active: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          beef_id: string
+          question: string
+          options: string[]
+          is_active?: boolean
+          created_at?: string
+        }
+        Update: {
+          question?: string
+          options?: string[]
+          is_active?: boolean
+        }
+        Relationships: []
+      }
+      beef_poll_votes: {
+        Row: {
+          poll_id: string
+          user_id: string
+          option_index: number
+          created_at: string
+        }
+        Insert: {
+          poll_id: string
+          user_id: string
+          option_index: number
+          created_at?: string
+        }
+        Update: {
+          option_index?: number
+        }
+        Relationships: []
+      }
       song_rating_aggregates: {
         Row: {
           song_id: string
@@ -520,6 +679,12 @@ export interface Database {
         }
         Returns: undefined
       }
+      get_beef_poll_results: {
+        Args: {
+          _poll_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: AppRole
@@ -533,6 +698,9 @@ export interface Database {
       report_target_type: ReportTargetType
       report_reason: ReportReason
       report_status: ReportStatus
+      beef_status: BeefStatus
+      claim_type: ClaimType
+      date_precision: DatePrecision
     }
     CompositeTypes: Record<string, never>
   }

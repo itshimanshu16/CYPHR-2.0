@@ -23,9 +23,10 @@ const PRODUCT_PILLARS = [
     status: 'Live slice',
   },
   {
-    title: 'Creators & Beef Archive',
-    detail: 'Public creator profiles, collaboration opportunities and source-aware beef timelines.',
-    status: 'Gates 6–7',
+    title: 'Beef Archive & Rankings',
+    detail:
+      'Source-aware rivalry timelines, linked diss tracks, opinion polls and transparent charts.',
+    status: 'Live slice',
   },
 ] as const
 
@@ -65,6 +66,18 @@ function HomePage() {
             className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-elevated"
           >
             Community feed
+          </Link>
+          <Link
+            to="/beefs"
+            className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-elevated"
+          >
+            Beef archive
+          </Link>
+          <Link
+            to="/rankings"
+            className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-elevated"
+          >
+            Rankings
           </Link>
         </div>
       </section>

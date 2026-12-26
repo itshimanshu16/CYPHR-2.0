@@ -297,3 +297,29 @@
 - **UX upgrade requested by founder:**
   - Updated `/community` (`src/routes/community.index.tsx`) and `PublicCommentsThread` (`compact` + `onTotalChange`) so clicking `Replies (N)` expands full inline comments & replies directly inside the feed card (lazy-fetched via `listCommentsFn`, live count sync), keeping `/community/$postId` as a shareable permalink (`Link ↗`).
 - **Next step:** Commit/push `feat/gate-5-public-community`, then build **Gate 6 — Creator Profiles & Public Collaboration Board** (public listings & public expressions of interest — zero DMs/private chat).
+
+## 2026-12-27 — GATE7-0001: Defer Gate 6; build Gate 7 Beef Archive & Rankings
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-7-beefs-and-rankings`
+- **Related roadmap milestone:** Gate 7 — Beef archive and rankings (Gate 6 deferred per founder decision)
+- **Risk:** Medium (new tables, claim-type labeling, private poll votes + aggregate RPC)
+- **Status:** Code complete & verified locally; **pending founder applying migration `20261227000006_gate7_beefs_and_rankings.sql` in `cypher-dev`**
+- **Files created/modified:**
+  - Migration & types: `supabase/migrations/20261227000006_gate7_beefs_and_rankings.sql`, `src/lib/supabase/database.types.ts`.
+  - Beefs & rankings module: `src/features/beefs/constants.ts`, `schemas.ts`, `schemas.test.ts`, `server.ts`.
+  - Routes & integration: `src/routes/beefs.index.tsx`, `src/routes/beefs.$slug.tsx`, `src/routes/rankings.tsx`, `src/routes/admin.tsx` (Beef Archive Manager), `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/routeTree.gen.ts`, `tests/e2e/smoke.spec.ts`.
+  - Docs: `docs/ROADMAP.md` (Gate 6 marked deferred), `docs/DATA_MODEL.md`, `docs/PROJECT_STATUS.md`, `docs/AI_HANDOFF.md`, `docs/PROJECT_LOG.md`.
+- **Verification:** `vite build` (**PASS**), `prettier` (**PASS**), `tsc --noEmit` (**0 errors**), `eslint .` (**0 errors, 0 warnings**), `vitest run` (**9 files, 36/36 PASS**). Live DB probes pending SQL migration execution.
+- **Next step:** Apply `20261227000006_gate7_beefs_and_rankings.sql` in `cypher-dev`, test `/beefs`, `/beefs/$slug`, `/rankings`, and polls live, verify anon RLS probes, commit branch, then enter **Gate 8 — Pre-launch hardening** (security/RLS audit, backups, preview deploy w/ `cypher-dev` env, E2E checks, separate prod checklist).
+
+## 2026-12-27 — GATE7-0002: Verify 10/10 live Gate 7 RLS/RPC probes on `cypher-dev`
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-7-beefs-and-rankings`
+- **Risk:** Low (read-only live probes + docs update)
+- **Status:** Complete (ready to commit/push & open PR)
+- **Verified live against `cypher-dev`:**
+  - Founder confirmed `/beefs`, `/beefs/$slug`, timeline, linked tracks, audience polls, `/rankings`, and `/admin` Beef Archive Manager working live ("done workign all").
+  - **10/10 live `anon` RLS/RPC probes passed:** `GET` `beefs`, `beef_artists`, `beef_tracks`, `beef_timeline_events`, `beef_polls` (`rows=1` each) & `POST /rpc/get_beef_poll_results` (`total: 1`, zero voter IDs) -> HTTP `200`; `GET beef_poll_votes` & `POST beefs`/`beef_timeline_events`/`beef_poll_votes` -> HTTP `401`.
+- **Next step:** Commit/push `feat/gate-7-beefs-and-rankings`, then move to **Gate 8 — Pre-launch hardening & polish** (or optional Albums/EPs, visual polish, and Playwright full suite).

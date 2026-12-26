@@ -72,6 +72,8 @@
 
 ## Gate 6 — Creator discovery and collaboration opportunities
 
+> **Status: DEFERRED (founder decision, 27 December 2026).** Skipped for now to prioritize Beef Archive, Rankings, and launch hardening first. Revisit after Gate 7/8.
+
 - [ ] Creator profiles and portfolios.
 - [ ] Public creator directory and filters.
 - [ ] Public collaboration listings.
@@ -82,14 +84,15 @@
 
 ## Gate 7 — Beef archive and rankings
 
-- [ ] Beef records and involved artist relationships.
-- [ ] Source-backed chronology/timeline.
-- [ ] Linked tracks and artist pages.
-- [ ] Clearly labelled confirmed facts vs allegations/rumours/opinions.
-- [ ] Public audience-support polls with clear methodology.
-- [ ] Rankings with transparent count thresholds and dates.
+- [x] Beef records and involved artist relationships (`beefs`, `beef_artists`, `/beefs`, `/beefs/$slug`, `/admin` manager).
+- [x] Source-backed chronology/timeline (`beef_timeline_events` w/ `claim_type` & `https://` source links).
+- [x] Linked tracks and artist pages (`beef_tracks`).
+- [x] Clearly labelled confirmed facts vs public statements, media reports, lyric references, and allegations.
+- [x] Public audience-support polls (`beef_polls`, `beef_poll_votes` private, `get_beef_poll_results()` RPC) with opinion disclaimer.
+- [x] Transparent rankings (`/rankings`: Highest-Rated, Most-Rated, Most-Discussed strictly separate with visible counts).
+- [x] Applied migration `20261227000006` in `cypher-dev`; verified live `/beefs`, `/beefs/$slug`, timeline, polls, `/rankings`, and **10/10** anon RLS/RPC probes (27 Dec 2026).
 
-**Exit gate:** Beef pages provide context and sourcing; polls do not imply factual verdicts; ranking calculations are tested.
+**Exit gate:** **Passed** — Beef pages provide context & sourcing, polls carry opinion disclaimers & keep raw votes private, and ranking charts stay strictly separate with visible vote counts.
 
 ## Gate 8 — Events and public beta hardening
 

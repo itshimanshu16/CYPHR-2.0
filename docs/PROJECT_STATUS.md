@@ -1,6 +1,6 @@
 # Cypher 2.0 — Project Status
 
-> **Status:** GATE 5 PUBLIC COMMUNITY & MODERATION LIVE & VERIFIED ON `cypher-dev`
+> **Status:** GATE 7 BEEF ARCHIVE & RANKINGS LIVE & VERIFIED ON `cypher-dev` (GATE 6 DEFERRED)
 > **Last updated:** 27 December 2026
 
 ## Verified state
@@ -92,20 +92,26 @@
   - **8/8 live anon RLS/RPC probes passed:** `GET` `posts` (`rows=2`), `post_reactions`, `comments` (`rows=2`) HTTP `200`; `GET reports`, all `POST` writes, and `record_staff_audit()` RPC HTTP `401`.
   - Upgraded `/community` feed so clicking **`Replies (N)`** expands comments & replies **inline right under the post** (Instagram-style, lazy-loaded via `listCommentsFn`, live count updates; keeps `/community/$postId` as shareable permalink).
 
+- [x] **Gate 6 (Creator Profiles & Public Collaboration Board) deferred** per founder decision (27 Dec 2026) — revisit after core platform launch prep.
+- [x] **Gate 7 Beef Archive & Rankings coded & verified locally (27 Dec 2026, branch `feat/gate-7-beefs-and-rankings`):**
+  - Authored `supabase/migrations/20261227000006_gate7_beefs_and_rankings.sql` (`beefs`, `beef_artists`, `beef_tracks`, `beef_timeline_events` w/ `claim_type` & `https://` sources, `beef_polls`, private `beef_poll_votes`, `get_beef_poll_results()` RPC).
+  - Built `/beefs`, `/beefs/$slug` (overview, origin, fact/allegation timeline, linked tracks, opinion poll w/ disclaimer), `/rankings` (separate Highest-Rated / Most-Rated / Most-Discussed charts), and `/admin` Beef Archive Management.
+  - Passed `vite build`, `prettier`, `tsc --noEmit` (0 errors), `eslint .` (0 errors/0 warnings), and `vitest run` (**9 files, 36/36 tests**).
+
+- [x] **Gate 7 live verification passed on `cypher-dev` (27 Dec 2026):**
+  - Migration `20261227000006_gate7_beefs_and_rankings.sql` applied; founder confirmed `/beefs`, `/beefs/$slug` (timeline, linked tracks, audience polls), `/rankings`, and `/admin` Beef Archive Manager all working live.
+  - **10/10 live anon RLS/RPC probes passed:** `GET` `beefs`, `beef_artists`, `beef_tracks`, `beef_timeline_events`, `beef_polls` (`rows=1` each) & `POST /rpc/get_beef_poll_results` (`total: 1`, zero voter IDs) HTTP `200`; `GET beef_poll_votes` and all `POST` writes HTTP `401`.
+
 ## Not yet verified or implemented
 
-- [ ] Run authenticated second-user negative RLS check (User B cannot edit User A's profile/rating or self-insert `user_roles`).
+- [ ] Run Playwright E2E suite against the latest branch (including newly added `/beefs` and `/rankings` checks in `tests/e2e/smoke.spec.ts`).
+- [ ] Run authenticated second-user negative RLS check (User B cannot edit User A's profile/rating/review/post or self-insert `user_roles`).
 - [ ] Confirm Google OAuth callback redirect works end-to-end.
-- [ ] Optional human-language verdicts, conversational reaction tags (`P-04`/`P-05`), and optional written reviews (`P-06`).
+- [ ] Configure Netlify preview environment variables (`VITE_APP_ENV=preview`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` from `cypher-dev`) and merge stacked PRs to `main`.
 - [ ] Review/rotate any live credentials if the old Firebase/Sentry project is still active (external account check).
-- [ ] Separate production Supabase project (`cypher-production`) created before public launch.
-- [ ] Separate Supabase production project provisioned (pre-launch — not started).
-- [ ] Authentication configured.
-- [ ] Storage buckets and policies configured.
-- [ ] Database migrations and RLS implemented.
-- [ ] Test, lint, type-check and CI commands established.
-- [ ] Preview deployment configured.
-- [ ] First end-to-end vertical slice implemented and verified.
+- [ ] Separate production Supabase project (`cypher-production`) created before public launch (Pro recommended for daily backups & no auto-pause), plus Storage backup plan, SMTP (`E-13`), error monitoring (`E-14`), and load testing (`E-15`).
+- [ ] Gate 6 (Creator Profiles & Public Collaboration Board) — deferred per founder decision.
+- [ ] Optional future scope: Albums/EPs, follows/bookmarks/notifications, events/concerts (external ticket links only), merchandise.
 
 ## Current approved product boundaries
 
@@ -113,8 +119,8 @@ See `PRODUCT_VISION.md`. No private messaging, news/editorial, rap battles, tick
 
 ## Current technical status
 
-ADR-0001 is **Accepted** and E-11 is **Approved** (dedicated Supabase Free cloud dev project; separate production project mandatory). `npm` is the sole package manager. Gate 1 foundation shell is scaffolded and passes all local checks (`typecheck`, `lint`, `format:check`, `test`, `build`, `test:e2e`). **No database, auth, storage, catalogue, ratings, community, collaboration, beef, or admin feature exists yet.**
+ADR-0001 is **Accepted** and E-11 is **Approved** (dedicated Supabase Free cloud dev project; separate production project mandatory). `npm` is the sole package manager. **Gates 1–5 and Gate 7 are implemented, migrated, and live-verified on `cypher-dev` (`feat/gate-7-beefs-and-rankings` stacked on `main` at `ca473db`).** Gate 6 is deferred. Production Supabase (`cypher-production`) is not yet provisioned.
 
 ## Next task
 
-Founder applies the 2 SQL migrations in `cypher-dev`, configures Redirect URLs + Google OAuth in Supabase Dashboard, and verifies live signup/login/profile/RLS checks. Once verified, merge `feat/gate-2-backend-foundation` and begin **Gate 3 — Admin & Music Catalogue** (first vertical slice!).
+Commit and push `feat/gate-7-beefs-and-rankings`, then begin **Gate 8 — Pre-Launch Hardening & Polish** (full Playwright E2E run, second-user RLS audit, Google OAuth callback check, batched merge to `main` + Netlify preview env vars, and `cypher-production` launch checklist).

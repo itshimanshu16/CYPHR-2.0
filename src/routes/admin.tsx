@@ -1,5 +1,13 @@
 import { Link, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
+import { BEEF_STATUS_LABELS, CLAIM_TYPES, CLAIM_TYPE_LABELS } from '@/features/beefs/constants'
+import {
+  adminAddBeefTimelineEventFn,
+  adminCreateBeefFn,
+  adminCreateBeefPollFn,
+  adminLinkBeefTrackFn,
+  adminListBeefsFn,
+} from '@/features/beefs/server'
 import { RELEASE_TYPE_LABELS, SUPPORTED_LANGUAGES } from '@/features/catalog/constants'
 import {
   adminCreateArtistFn,
@@ -9,24 +17,30 @@ import {
 } from '@/features/catalog/server'
 import { REPORT_REASON_LABELS } from '@/features/community/constants'
 import { staffListReportsFn, staffResolveReportFn } from '@/features/community/server'
-import type { ContentStatus, ReleaseType } from '@/lib/supabase/database.types'
+import type {
+  BeefStatus,
+  ClaimType,
+  ContentStatus,
+  ReleaseType,
+} from '@/lib/supabase/database.types'
 
 export const Route = createFileRoute('/admin')({
   loader: async () => {
-    const [overview, reports] = await Promise.all([
+    const [overview, reports, beefs] = await Promise.all([
       adminGetCatalogOverviewFn(),
       staffListReportsFn(),
+      adminListBeefsFn(),
     ])
     if (!overview.isAuthenticated) {
       throw redirect({ to: '/login', search: { next: '/admin' } })
     }
-    return { overview, reports }
+    return { overview, reports, beefs }
   },
   component: AdminPage,
 })
 
 function AdminPage() {
-  const { overview, reports } = Route.useLoaderData()
+  const { overview, reports, beefs } = Route.useLoaderData()
   const router = useRouter()
 
   const [artistName, setArtistName] = useState('')
@@ -54,6 +68,31 @@ function AdminPage() {
     slug?: string
   } | null>(null)
   const [songPending, setSongPending] = useState(false)
+
+  const [beefTitle, setBeefTitle] = useState('')
+  const [beefSummary, setBeefSummary] = useState('')
+  const [beefOrigin, setBeefOrigin] = useState('')
+  const [beefPeriod, setBeefPeriod] = useState('')
+  const [beefStatus, setBeefStatus] = useState<BeefStatus>('inactive')
+  const [beefArtistIds, setBeefArtistIds] = useState<string[]>([])
+  const [beefFeedback, setBeefFeedback] = useState<{
+    ok: boolean
+    text: string
+    slug?: string
+  } | null>(null)
+  const [eventBeefId, setEventBeefId] = useState(beefs.items[0]?.id ?? '')
+  const [eventTitle, setEventTitle] = useState('')
+  const [eventSummary, setEventSummary] = useState('')
+  const [eventDate, setEventDate] = useState('')
+  const [eventClaimType, setEventClaimType] = useState<ClaimType>('documented_fact')
+  const [eventSourceTitle, setEventSourceTitle] = useState('')
+  const [eventSourceUrl, setEventSourceUrl] = useState('')
+  const [eventFeedback, setEventFeedback] = useState<{ ok: boolean; text: string } | null>(null)
+  const [linkSongId, setLinkSongId] = useState(overview.songs[0]?.id ?? '')
+  const [linkNote, setLinkNote] = useState('')
+  const [pollQuestion, setPollQuestion] = useState('')
+  const [pollOptionsText, setPollOptionsText] = useState('')
+  const [extraFeedback, setExtraFeedback] = useState<{ ok: boolean; text: string } | null>(null)
 
   if (!overview.authorized) {
     return (
@@ -162,6 +201,105 @@ function AdminPage() {
   async function handleResolveReport(reportId: string, resolution: 'dismiss' | 'hide_content') {
     await staffResolveReportFn({ data: { reportId, resolution } })
     await router.invalidate()
+  }
+
+  async function handleCreateBeef(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBeefFeedback(null)
+    try {
+      const result = await adminCreateBeefFn({
+        data: {
+          title: beefTitle,
+          summary: beefSummary,
+          originContext: beefOrigin,
+          periodLabel: beefPeriod,
+          status: beefStatus,
+          artistIds: beefArtistIds,
+        },
+      })
+      if (!result.ok) {
+        setBeefFeedback({ ok: false, text: result.message ?? 'Could not create beef entry.' })
+        return
+      }
+      setBeefFeedback({ ok: true, text: result.message ?? 'Created.', slug: result.slug })
+      setBeefTitle('')
+      setBeefSummary('')
+      setBeefOrigin('')
+      setBeefPeriod('')
+      setBeefArtistIds([])
+      await router.invalidate()
+    } catch {
+      setBeefFeedback({ ok: false, text: 'Select at least 1 artist and check field lengths.' })
+    }
+  }
+
+  async function handleAddTimelineEvent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setEventFeedback(null)
+    const targetBeefId = eventBeefId || beefs.items[0]?.id || ''
+    try {
+      const result = await adminAddBeefTimelineEventFn({
+        data: {
+          beefId: targetBeefId,
+          title: eventTitle,
+          summary: eventSummary,
+          eventDate,
+          datePrecision: eventDate ? 'day' : 'approx',
+          claimType: eventClaimType,
+          sourceTitle: eventSourceTitle,
+          sourceUrl: eventSourceUrl,
+        },
+      })
+      setEventFeedback({ ok: result.ok, text: result.message ?? 'Done.' })
+      if (result.ok) {
+        setEventTitle('')
+        setEventSummary('')
+        setEventDate('')
+        setEventSourceTitle('')
+        setEventSourceUrl('')
+        await router.invalidate()
+      }
+    } catch {
+      setEventFeedback({ ok: false, text: 'Check fields and ensure source URL uses https://.' })
+    }
+  }
+
+  async function handleLinkTrack(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setExtraFeedback(null)
+    const targetBeefId = eventBeefId || beefs.items[0]?.id || ''
+    const targetSongId = linkSongId || overview.songs[0]?.id || ''
+    const result = await adminLinkBeefTrackFn({
+      data: { beefId: targetBeefId, songId: targetSongId, contextNote: linkNote },
+    })
+    setExtraFeedback({ ok: result.ok, text: result.message ?? 'Done.' })
+    if (result.ok) {
+      setLinkNote('')
+      await router.invalidate()
+    }
+  }
+
+  async function handleCreatePoll(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setExtraFeedback(null)
+    const targetBeefId = eventBeefId || beefs.items[0]?.id || ''
+    const options = pollOptionsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    try {
+      const result = await adminCreateBeefPollFn({
+        data: { beefId: targetBeefId, question: pollQuestion, options },
+      })
+      setExtraFeedback({ ok: result.ok, text: result.message ?? 'Done.' })
+      if (result.ok) {
+        setPollQuestion('')
+        setPollOptionsText('')
+        await router.invalidate()
+      }
+    } catch {
+      setExtraFeedback({ ok: false, text: 'Enter 2 to 4 comma-separated poll options.' })
+    }
   }
 
   return (
@@ -587,6 +725,273 @@ function AdminPage() {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="space-y-6 border-t border-border-subtle pt-8">
+        <div>
+          <h2 className="text-lg font-semibold text-text-primary">Beef Archive Management</h2>
+          <p className="text-xs text-text-secondary">
+            Informational, source-aware rivalry archive — always label facts vs allegations.
+          </p>
+        </div>
+
+        <div className="grid gap-8 lg:grid-cols-2">
+          <form
+            onSubmit={handleCreateBeef}
+            className="space-y-3 rounded-lg border border-border-subtle bg-surface p-6"
+          >
+            <h3 className="font-semibold text-text-primary">Create beef entry</h3>
+            {beefFeedback ? (
+              <p className={`text-sm ${beefFeedback.ok ? 'text-status-ok' : 'text-status-error'}`}>
+                {beefFeedback.text}{' '}
+                {beefFeedback.slug ? (
+                  <Link
+                    to="/beefs/$slug"
+                    params={{ slug: beefFeedback.slug }}
+                    className="underline underline-offset-4"
+                  >
+                    Open page ↗
+                  </Link>
+                ) : null}
+              </p>
+            ) : null}
+
+            <input
+              required
+              minLength={3}
+              maxLength={140}
+              value={beefTitle}
+              onChange={(e) => setBeefTitle(e.target.value)}
+              placeholder="Title (e.g. Artist A vs Artist B)"
+              className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+            />
+            <textarea
+              required
+              rows={2}
+              minLength={10}
+              maxLength={600}
+              value={beefSummary}
+              onChange={(e) => setBeefSummary(e.target.value)}
+              placeholder="Neutral short overview…"
+              className="w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+            />
+            <textarea
+              rows={2}
+              maxLength={2000}
+              value={beefOrigin}
+              onChange={(e) => setBeefOrigin(e.target.value)}
+              placeholder="How it started (optional context)"
+              className="w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                maxLength={60}
+                value={beefPeriod}
+                onChange={(e) => setBeefPeriod(e.target.value)}
+                placeholder="Period (e.g. 2022–2023)"
+                className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+              />
+              <select
+                value={beefStatus}
+                onChange={(e) => setBeefStatus(e.target.value as BeefStatus)}
+                className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+              >
+                {(Object.keys(BEEF_STATUS_LABELS) as BeefStatus[]).map((s) => (
+                  <option key={s} value={s}>
+                    {BEEF_STATUS_LABELS[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <p className="font-mono text-[0.7rem] uppercase tracking-wider text-text-muted">
+                Involved artists (pick 1+)
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {overview.artists.map((artist) => {
+                  const checked = beefArtistIds.includes(artist.id)
+                  return (
+                    <button
+                      key={artist.id}
+                      type="button"
+                      onClick={() =>
+                        setBeefArtistIds((prev) =>
+                          checked ? prev.filter((id) => id !== artist.id) : [...prev, artist.id],
+                        )
+                      }
+                      className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs ${
+                        checked
+                          ? 'border-accent bg-accent text-accent-contrast'
+                          : 'border-border-strong bg-canvas text-text-secondary'
+                      }`}
+                    >
+                      {artist.name}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={overview.artists.length === 0 || beefArtistIds.length === 0}
+              className="min-h-10 cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast disabled:opacity-50"
+            >
+              Publish beef entry
+            </button>
+          </form>
+
+          <div className="space-y-6">
+            <form
+              onSubmit={handleAddTimelineEvent}
+              className="space-y-3 rounded-lg border border-border-subtle bg-surface p-6"
+            >
+              <h3 className="font-semibold text-text-primary">Add timeline event</h3>
+              {eventFeedback ? (
+                <p
+                  className={`text-sm ${eventFeedback.ok ? 'text-status-ok' : 'text-status-error'}`}
+                >
+                  {eventFeedback.text}
+                </p>
+              ) : null}
+              <select
+                value={eventBeefId || beefs.items[0]?.id || ''}
+                onChange={(e) => setEventBeefId(e.target.value)}
+                className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+              >
+                {beefs.items.length === 0 ? (
+                  <option value="">Create a beef entry first</option>
+                ) : (
+                  beefs.items.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.title}
+                    </option>
+                  ))
+                )}
+              </select>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  type="date"
+                  value={eventDate}
+                  onChange={(e) => setEventDate(e.target.value)}
+                  className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+                />
+                <select
+                  value={eventClaimType}
+                  onChange={(e) => setEventClaimType(e.target.value as ClaimType)}
+                  className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+                >
+                  {CLAIM_TYPES.map((ct) => (
+                    <option key={ct} value={ct}>
+                      {CLAIM_TYPE_LABELS[ct].label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <input
+                required
+                minLength={3}
+                value={eventTitle}
+                onChange={(e) => setEventTitle(e.target.value)}
+                placeholder="Event title"
+                className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+              />
+              <textarea
+                required
+                rows={2}
+                minLength={5}
+                value={eventSummary}
+                onChange={(e) => setEventSummary(e.target.value)}
+                placeholder="Short factual summary…"
+                className="w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  value={eventSourceTitle}
+                  onChange={(e) => setEventSourceTitle(e.target.value)}
+                  placeholder="Source label (opt.)"
+                  className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+                />
+                <input
+                  type="url"
+                  value={eventSourceUrl}
+                  onChange={(e) => setEventSourceUrl(e.target.value)}
+                  placeholder="https:// source URL (opt.)"
+                  className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={beefs.items.length === 0}
+                className="min-h-10 cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-contrast disabled:opacity-50"
+              >
+                Add event
+              </button>
+            </form>
+
+            <div className="space-y-4 rounded-lg border border-border-subtle bg-surface p-6">
+              <h3 className="font-semibold text-text-primary">Link track / add poll</h3>
+              {extraFeedback ? (
+                <p
+                  className={`text-sm ${extraFeedback.ok ? 'text-status-ok' : 'text-status-error'}`}
+                >
+                  {extraFeedback.text}
+                </p>
+              ) : null}
+
+              <form onSubmit={handleLinkTrack} className="space-y-2">
+                <select
+                  value={linkSongId || overview.songs[0]?.id || ''}
+                  onChange={(e) => setLinkSongId(e.target.value)}
+                  className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+                >
+                  {overview.songs.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  value={linkNote}
+                  onChange={(e) => setLinkNote(e.target.value)}
+                  placeholder="Context note (e.g. Response track)"
+                  className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={beefs.items.length === 0 || overview.songs.length === 0}
+                  className="cursor-pointer rounded-md border border-border-strong px-3 py-1.5 text-xs font-medium text-text-primary disabled:opacity-50"
+                >
+                  Link track
+                </button>
+              </form>
+
+              <form
+                onSubmit={handleCreatePoll}
+                className="space-y-2 border-t border-border-subtle pt-4"
+              >
+                <input
+                  value={pollQuestion}
+                  onChange={(e) => setPollQuestion(e.target.value)}
+                  placeholder="Poll question (e.g. Whose track connected more?)"
+                  className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+                />
+                <input
+                  value={pollOptionsText}
+                  onChange={(e) => setPollOptionsText(e.target.value)}
+                  placeholder="Options comma-separated (2–4)"
+                  className="min-h-10 w-full rounded-md border border-border-strong bg-canvas px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={beefs.items.length === 0}
+                  className="cursor-pointer rounded-md border border-border-strong px-3 py-1.5 text-xs font-medium text-text-primary disabled:opacity-50"
+                >
+                  Create poll
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   )
