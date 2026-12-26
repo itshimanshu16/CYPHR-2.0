@@ -1,6 +1,20 @@
 # Cypher 2.0 — Test Strategy
 
-> **Status:** Planned test strategy. Exact commands must be recorded after the stack is scaffolded.
+> **Status:** Gate 1 foundation tests implemented and passing locally (26 December 2026). Full integration/product test suites will be added with each vertical slice.
+
+## Verified Gate 1 commands
+
+| Command | Tool | Verified result (26 Dec 2026) |
+|---|---|---|
+| `npm run typecheck` | `tsc --noEmit` | Passed (0 errors) |
+| `npm run lint` | `eslint .` | Passed (0 errors, 0 warnings) |
+| `npm run format:check` | `prettier --check .` | Passed |
+| `npm run test` | `vitest run` | Passed (2 files, 5 tests: `env.test.ts`, `health.test.ts`) |
+| `npm run build` | `vite build` | Passed (client + SSR + Netlify entry point) |
+| `npm run test:e2e` | `playwright test` | Passed (4/4: desktop Chrome + mobile `Pixel 7`; 0 console errors, 0 failed HTTP responses) |
+| `npm run check` | All static + unit + build checks | Passed (`exit 0`) |
+
+Playwright notes: run `npx playwright install chromium` once per machine. On Windows, `playwright.config.ts` uses `channel: 'chromium'` and `workers: 1` locally for reliable sandboxed headless execution (CI uses default parallelism).
 
 ## 1. Test philosophy
 

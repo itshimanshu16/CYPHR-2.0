@@ -1,27 +1,29 @@
 # Cypher 2.0 — Architecture
 
-> **Status:** Accepted target architecture (ADR-0001 accepted 26 December 2026); **not yet scaffolded or implemented**.
+> **Status:** Gate 1 foundation scaffolded and verified locally (26 December 2026); **backend, auth, storage and product modules are not yet implemented**.
 
 ## 1. Architecture style
 
 Start as a **modular monolith**: one web application, one primary relational database, clear feature modules and managed supporting services. Do not start with microservices, multiple databases, Redis, queues or a custom audio/video platform.
 
-## 2. Accepted stack (ADR-0001)
+## 2. Accepted & scaffolded stack (ADR-0001)
 
-| Layer | Accepted choice | Notes |
+| Layer | Accepted choice | Verified Gate 1 version / notes |
 |---|---|---|
-| UI | React 19 + TypeScript | Component-based web UI |
-| Full-stack framework/router | TanStack Start + TanStack Router | SSR, route loaders and server functions; avoid adding React Router in parallel. Pin exact tested version and verify `createServerFn` validator API at scaffold |
-| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) | CSS-first `@theme` design tokens and reusable components; import global CSS via `?url` in `__root.tsx` for SSR |
-| Database | Supabase-managed PostgreSQL | Relational catalogue, ratings and community records. Dedicated Supabase Free cloud project for development (E-11); completely separate project for production |
-| Authentication | Supabase Auth | Single identity provider with server-side verification via `@supabase/ssr` (`getUser()`) |
-| File storage | Supabase Storage | Images and authorised uploads; no music streaming storage |
-| Runtime validation | Zod | Validate untrusted inputs on server and client |
-| Unit/integration testing | Vitest | Domain logic and service tests (Node `>=22.12.0`; verify Vite 8 compatibility at scaffold) |
-| Browser E2E | Playwright | Critical user journeys |
+| UI | React 19 + TypeScript | `react@^19.3.1`, `react-dom@^19.3.1`, `typescript@~5.9.3` (strict) |
+| Full-stack framework/router | TanStack Start + TanStack Router | `@tanstack/react-start@^1.170.3`, `@tanstack/react-router@^1.172.1`; `createServerFn` verified to use `.validator(...)`. No React Router in parallel |
+| Build tool | Vite 8 | `vite@^8.4.6` with native `resolve.tsconfigPaths: true` (`vite-tsconfig-paths` not needed) |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) | `tailwindcss@^4.3.5`, `@tailwindcss/vite@^4.3.5`; CSS-first `@theme` tokens imported via `?url` in `src/routes/__root.tsx` |
+| Database | Supabase-managed PostgreSQL | **Planned Gate 2** — not installed/configured yet. Dedicated Free cloud dev project (`cypher-dev`, E-11); separate prod project mandatory |
+| Authentication | Supabase Auth | **Planned Gate 2** — `@supabase/ssr` server-verified `getUser()` |
+| File storage | Supabase Storage | **Planned Gate 2** — images/authorised uploads only |
+| Runtime validation | Zod | `zod@^4.6.7` (used in `src/lib/env.ts` public env parsing) |
+| Unit/integration testing | Vitest | `vitest@^5.1.2` (`npm run test`) |
+| Browser E2E | Playwright | `@playwright/test@^1.66.1` (`channel: 'chromium'`, desktop Chrome + mobile `Pixel 7`) |
+| Lint & format | ESLint + Prettier | `eslint@^10.17.0`, `typescript-eslint@^8.77.0`, `prettier@^3.10.3` |
 | Package manager | `npm` | Sole package manager (`package-lock.json` only) |
-| Source control | GitHub | Private repository, PRs and checks |
-| Hosting | Netlify | Official `@netlify/vite-plugin-tanstack-start` integration; monitor Free tier 300 credits/month hard cap |
+| Source control | GitHub | Private repo `https://github.com/itshimanshu16/CYPHR-2.0.git` + `.github/workflows/ci.yml` |
+| Hosting | Netlify | `@netlify/vite-plugin-tanstack-start@^1.4.0` writes SSR entry `.netlify/v1/functions/netlify-vite-plugin.mjs`; `netlify.toml` publishes `dist/client`. Monitor Free 300 credits/month hard cap |
 
 Do not silently change any approved architecture choice. Any stack or vendor change requires a new ADR and founder approval.
 

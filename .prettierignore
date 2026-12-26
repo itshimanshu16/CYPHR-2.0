@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.output/
+.netlify/
+.tanstack/
+references/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+src/routeTree.gen.ts
+*.md

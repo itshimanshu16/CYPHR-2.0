@@ -83,3 +83,41 @@
 - **Tests run:** `NOT RUN` (no application or test suite exists yet).
 - **External reminder:** Founder should confirm/rotate any live credentials or rules on the old Firebase/Sentry project if it remains active.
 - **Next step:** Proceed to Gate 1 clean application scaffold (`docs/prompts/ANTIGRAVITY_SCAFFOLD_PROMPT.md`) upon founder approval.
+
+## 2026-12-26 — SCAFFOLD-0001: Gate 1 clean application foundation
+
+- **AI tool/model:** Antigravity
+- **Branch:** `chore/gate-1-scaffold`
+- **Related roadmap milestone:** Gate 1 — Clean application foundation
+- **Risk:** Low (clean scaffold only; no DB, auth, secrets, or product features)
+- **Status:** Complete (pending branch merge, remote CI run, and Netlify preview deploy)
+- **Objective:** Create the brand-new Cypher 2.0 application shell using accepted ADR-0001 (`npm`, React 19, TypeScript strict, TanStack Start + Router, Tailwind CSS v4, Netlify adapter, Zod, Vitest, Playwright, ESLint, Prettier, GitHub Actions CI) with zero legacy code copied or imported.
+- **Files created/modified:**
+  - Config & CI: `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `netlify.toml`, `eslint.config.js`, `.prettierrc`, `.prettierignore`, `.env.example`, `.github/workflows/ci.yml`, `.gitignore` (added `.tanstack/`).
+  - App shell & routes: `src/styles/app.css`, `src/lib/env.ts`, `src/lib/health.ts`, `src/router.tsx`, `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/routes/health.tsx`, `public/favicon.svg`, generated `src/routeTree.gen.ts`.
+  - Tests: `src/lib/env.test.ts`, `src/lib/health.test.ts`, `tests/e2e/smoke.spec.ts`.
+  - Docs: `README.md`, `docs/PROJECT_STATUS.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/TEST_STRATEGY.md`, `docs/OPERATIONS_RUNBOOK.md`, `docs/AI_HANDOFF.md`, `docs/PROJECT_LOG.md`.
+- **Key verified technical details:**
+  - Pinned compatible TypeScript `~5.9.3` because `typescript-eslint@8.77.0` requires `>=4.8.4 <6.1.0` (avoiding latest TS `7.1.2` conflict).
+  - Used Vite 8 native `resolve.tsconfigPaths: true` and removed `vite-tsconfig-paths` (zero warnings).
+  - Verified installed `@tanstack/start-client-core` `createServerFn` API uses `.validator(...)`.
+  - Added original `public/favicon.svg` to eliminate browser `/favicon.ico` 404 console errors caught by Playwright.
+  - Set Playwright `channel: 'chromium'` (sandbox intact) and local `workers: 1` for reliable Windows execution.
+  - Disabled `react-refresh/only-export-components` only for `src/routes/**/*.{ts,tsx}` where TanStack Router exports `Route` alongside components.
+- **Database/schema/auth changes:** None (Gate 2).
+- **Legacy boundary check:** Zero code, styles, assets, dependencies, or data imported from `references/legacy-cyphr/`.
+- **Tests and verification (exact results):**
+  - `npm install --no-audit --no-fund`: **PASS** (exit 0; minor `EBADENGINE` warnings for transitive `hashery`/`hookified` requesting Node `>=22.18.0`, local is `v22.17.0`).
+  - `npm run check` (after final edit): **PASS** (exit 0):
+    - `tsc --noEmit`: 0 errors.
+    - `eslint .`: 0 errors, 0 warnings.
+    - `prettier --check .`: all matched files formatted.
+    - `vitest run`: 2 test files passed, 5/5 tests passed.
+    - `vite build`: client built (1.08s), SSR built (565ms), `.netlify/v1/functions/netlify-vite-plugin.mjs` written.
+  - `npm run test:e2e`: **PASS** (exit 0; 4/4 tests passed across desktop Chrome and mobile `Pixel 7`; 0 console errors, 0 HTTP >=400 responses).
+- **Known gaps / pending items:**
+  - Remote GitHub Actions CI run not verified yet (branch not pushed/merged yet).
+  - Netlify Free preview deployment not yet connected/verified.
+  - Optional Node upgrade from `22.17.0` to `22.18+` later to silence transitive `EBADENGINE` warnings.
+- **Rollback / recovery:** Delete branch `chore/gate-1-scaffold` or revert commit before merging to `main` (zero DB/prod impact).
+- **Next step:** Review diff, commit & push `chore/gate-1-scaffold`, verify CI & Netlify preview deploy, then begin Gate 2 (`cypher-dev` Supabase Free project).

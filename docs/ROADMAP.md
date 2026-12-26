@@ -14,13 +14,13 @@
 
 ## Gate 1 — Clean application foundation
 
-- [ ] Scaffold a fresh React + TypeScript app using the approved framework/router.
-- [ ] Establish lint, format, type-check, unit test, browser test and build scripts.
-- [ ] Create responsive app shell and design token foundation.
-- [ ] Add route error boundaries and loading/error/empty patterns.
-- [ ] Establish local environment and Netlify preview deployment.
+- [x] Scaffold a fresh React 19 + TypeScript (strict) app using TanStack Start + TanStack Router + Tailwind CSS v4 (`npm`, single `package-lock.json`).
+- [x] Establish lint, format, type-check, unit test (Vitest), browser test (Playwright), build scripts, and GitHub Actions CI workflow (`.github/workflows/ci.yml`).
+- [x] Create responsive app shell, centralized `@theme` design tokens, and original `public/favicon.svg`.
+- [x] Add route error boundary, custom 404 view, `/` overview, and `/health` status route.
+- [ ] Merge `chore/gate-1-scaffold`, verify remote GitHub Actions CI run, and configure Netlify Free preview deployment.
 
-**Exit gate:** Fresh application runs locally and in preview; CI checks pass; no legacy source code is imported.
+**Exit gate:** Fresh application runs locally and passes all local checks (done); pending remote CI check and Netlify preview deploy verification before closing Gate 1.
 
 ## Gate 2 — Backend and security foundation
 
