@@ -1,0 +1,85 @@
+# Cypher 2.0 — Project Log
+
+> Append-only record. Do not rewrite past entries. Record actual work and actual verification only.
+
+## 2026-12-26 — DOCS-0001: Create Antigravity starter documentation pack
+
+- **Goal:** Assemble product, engineering, agent instructions and pre-development operating documents for Cypher 2.0.
+- **Files created:** Root `AGENTS.md`, `README.md`, `START_HERE.md`, `.gitignore`, and the initial documentation files listed in `docs/INDEX.md`.
+- **Files included:** `docs/PRODUCT_VISION.md` and `docs/ENGINEERING_PLAYBOOK.md`, copied from the previously prepared master documents.
+- **Database/schema changes:** None.
+- **Application/source changes:** None. The application has not been scaffolded.
+- **Security changes:** Documentation only. No security control is claimed to be implemented.
+- **Tests run:** File presence and archive integrity checks only; no application tests exist yet.
+- **Known limitations:** Stack remains proposed pending the first repository audit and founder approval. The old CYPHR source has not been supplied into the starter pack's `references/legacy-cyphr/` folder.
+- **Next step:** Open the repository in Antigravity and run the first audit prompt.
+
+## 2026-12-26 — AUDIT-0001: Repository and legacy-reference audit (audit only)
+
+- **AI tool/model:** Antigravity
+- **Branch:** None (`git` not initialized; verified no `.git` at root or parent)
+- **Related roadmap milestone:** Gate 0 — Product/repository audit and setup
+- **Risk:** Low (read-only audit; no files modified)
+- **Status:** Complete
+- **Objective:** Verify clean active repository state, inspect `references/legacy-cyphr/` strictly for visual/UX/security lessons, evaluate ADR-0001 compatibility against official docs, and identify security/secret-handling risks before any scaffolding.
+- **Verified findings:**
+  - Root contains documentation, `.gitignore`, and `references/` only; no active app code (`package.json`, `src/`, `netlify.toml`, `.env`, `.env.example`, DB migrations, or tests).
+  - Local tools verified: Node `v22.17.0`, npm `11.10.1`, Git `2.46.0.windows.1`; `pnpm`, `yarn`, `bun`, `docker`, `supabase`, `gh`, and `netlify` not found in PATH.
+  - `references/legacy-cyphr/` is populated with the old Firebase/Vite/TanStack Router reality-show SPA (SPA mode, not SSR TanStack Start). Root `.gitignore` ignores `/references/legacy-cyphr/`.
+  - Security/hygiene issues found in `references/legacy-cyphr/` (no secret values printed): `.env.local` populated, compiled `dist/` bundle with embedded `VITE_*` values, `demo_users.json` (400 records with `email` key), `comments.json` (226 records), client-side `VITE_ADMIN_EMAILS` admin sync combined with unrestricted Firestore `/users/{userId}` writes (self-escalation risk), and client-writable ratings/contestants/polls.
+  - Secret scan across root `*.md`, `docs/**/*.md`, and `references/source-materials/*.md` found no secret patterns.
+  - Official docs verified: TanStack Start v1.0 stable (Vite 8, React 19), Tailwind CSS v4 (`@tailwindcss/vite`), `@netlify/vite-plugin-tanstack-start`, `@supabase/ssr` with TanStack Start cookies, Supabase Free/Pro limits & pricing, and Netlify credit-based pricing (Free: 300 credits/month hard cap).
+- **Files changed:** None (audit-only).
+- **Tests run:** `NOT RUN` (no application or test scripts exist at root).
+- **Next step:** Founder reviews audit, approves/modifies ADR-0001 and E-11, cleans up sensitive files in `references/legacy-cyphr/`, and initializes Git/GitHub.
+
+## 2026-12-26 — DOCS-0002: Record ADR-0001 acceptance, E-11 approval, and audit state
+
+- **AI tool/model:** Antigravity
+- **Branch:** None (`git` still not initialized — verified `.git` absent)
+- **Related roadmap milestone:** Gate 0 — Product/repository audit and setup
+- **Risk:** Low (documentation updates only; no application code created)
+- **Status:** Complete
+- **Objective:** Record the founder's approval of ADR-0001, `npm` as sole package manager, and E-11 (dedicated Supabase Free cloud dev project; separate production Supabase project required), plus verified pending status of legacy folder cleanup and Git/GitHub initialization.
+- **Pre-edit verification (2026-12-26):**
+  - `.git` at root: `False` (Git/GitHub initialization remains **pending**).
+  - `references/legacy-cyphr/`: `.env.local` (`True`), `.env.example` (`True`), `dist/` (`True`), `demo_users.json` (`True`), `comments.json` (`True`) — cleanup remains **pending**.
+  - Active app files at root (`package.json`, `src/`, `netlify.toml`, `.env`, `.env.example`): all `False`.
+- **Files changed:**
+  - `docs/decisions/ADR-0001-STACK-AND-COSTS.md` — marked `Accepted` (26 Dec 2026); added `npm`, E-11, separate-prod rule, legacy non-reuse conditions, Netlify 300-credit cap, and TanStack Start v1 version-pinning note.
+  - `docs/STACK_AND_COSTS.md` — updated status to Accepted, added `npm` and E-11, updated Netlify credit-based Free/Personal/Pro limits.
+  - `docs/ARCHITECTURE.md` — marked Accepted target architecture (not yet implemented), updated stack table and legacy boundary.
+  - `docs/PROJECT_STATUS.md` — recorded completed audit, ADR-0001 acceptance, E-11 approval, local tool versions, and pending founder actions.
+  - `docs/ROADMAP.md` — updated Gate 0 completed/pending items and Gate 2 Supabase Free cloud dev environment.
+  - `docs/OPEN_DECISIONS.md` — marked `E-01` through `E-11` approved and added `E-16` (`npm` sole package manager).
+  - `docs/PROJECT_LOG.md` — appended `AUDIT-0001` and `DOCS-0002` entries.
+  - `docs/AI_HANDOFF.md` — corrected stale legacy-folder status, recorded accepted stack/E-11/`npm`, verified tool versions, and pending prerequisites.
+  - `START_HERE.md` — aligned setup instructions with accepted ADR-0001, `npm`, E-11, and current pending cleanup/Git actions.
+- **Database/schema changes:** None.
+- **Application/source changes:** None (no app code created).
+- **Security changes:** Documentation only; pending cleanup in `references/legacy-cyphr/` remains a founder action.
+- **Tests run:** `NOT RUN` (documentation-only update; no app/test suite exists yet).
+- **Known gaps / pending founder actions:**
+  - Remove `.env.local`, `dist/`, `demo_users.json`, and `comments.json` from `references/legacy-cyphr/` and rotate/restrict any live legacy keys.
+  - Initialize Git (`git init -b main`), verify `.gitignore` excludes `references/legacy-cyphr/` and `.env*`, and push baseline to private GitHub repo `cypher-2.0`.
+- **Next step:** After founder approval (and preferably after Git init + legacy cleanup), proceed to Gate 1 clean application scaffold.
+
+## 2026-12-26 — CHORE-0001: Clean legacy reference folder, initialize Git, and push baseline
+
+- **AI tool/model:** Antigravity
+- **Branch:** `main`
+- **Related roadmap milestone:** Gate 0 — Product/repository audit and setup
+- **Risk:** Low (local cleanup of approved unnecessary reference files + initial docs-only Git commit)
+- **Status:** Complete
+- **Objective:** Complete remaining Gate 0 prerequisites per founder instruction: delete 4 unnecessary items from `references/legacy-cyphr/`, initialize Git on `main`, verify `.gitignore` exclusions, and push the approved documentation baseline to `https://github.com/itshimanshu16/CYPHR-2.0.git`.
+- **Verified actions:**
+  - Deleted `references/legacy-cyphr/.env.local`, `dist/`, `demo_users.json` (400 synthetic `@cyphrdemo.com` records), and `comments.json` (226 records). Verified all 4 absent.
+  - Verified retained read-only reference items intact: `src/`, `public/`, `src/styles.css`, and `firestore.rules`.
+  - Ran `git init -b main`. Verified `git check-ignore -v references/legacy-cyphr/package.json` matched `.gitignore:39:/references/legacy-cyphr/`.
+  - Connected `origin` to `https://github.com/itshimanshu16/CYPHR-2.0.git` and confirmed empty reachable remote (`git ls-remote origin` exit 0).
+  - Updated `PROJECT_STATUS.md`, `ROADMAP.md`, `OPEN_DECISIONS.md`, `ADR-0001-STACK-AND-COSTS.md`, `AI_HANDOFF.md`, `START_HERE.md`, and `PROJECT_LOG.md` to reflect completed Gate 0 state prior to initial commit.
+- **Database/schema changes:** None.
+- **Application/source changes:** None (docs baseline only).
+- **Tests run:** `NOT RUN` (no application or test suite exists yet).
+- **External reminder:** Founder should confirm/rotate any live credentials or rules on the old Firebase/Sentry project if it remains active.
+- **Next step:** Proceed to Gate 1 clean application scaffold (`docs/prompts/ANTIGRAVITY_SCAFFOLD_PROMPT.md`) upon founder approval.

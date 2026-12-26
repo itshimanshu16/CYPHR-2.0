@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.yarn/
+
+# Build outputs
+.dist/
+dist/
+build/
+.output/
+.vercel/
+.netlify/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+
+# Logs and local state
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Test outputs
+coverage/
+playwright-report/
+test-results/
+
+# Local Supabase / Docker state (review generated paths before adding more)
+.supabase/
+
+# Legacy app kept for local read-only reference, not part of the new product repo
+/references/legacy-cyphr/
