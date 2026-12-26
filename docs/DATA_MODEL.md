@@ -1,6 +1,15 @@
 # Cypher 2.0 — Conceptual Data Model
 
-> **Status:** Conceptual only. This is not a production schema or migration. Final tables, columns, constraints, indexes, RLS and generated types must be designed and reviewed before implementation.
+> **Status:** Gate 2 foundation SQL migrations authored (26 December 2026) — **pending founder execution in `cypher-dev` SQL Editor**. Remaining domain entities (catalogue, ratings, reviews, community, collaborations, beefs, events) are still conceptual only.
+
+## 0. Implemented Gate 2 migrations (authored; apply to `cypher-dev`)
+
+| Migration file | Objects | Key invariants & RLS |
+|---|---|---|
+| `supabase/migrations/20261226000001_gate2_identity_roles_rls.sql` | `public.app_role` enum, `public.profiles`, `public.user_roles`, `public.audit_logs`, `public.has_role()`, `public.handle_new_user()`, `public.set_updated_at()` | No email or role flags in `profiles`. Lowercase unique username regex `^[a-z0-9_]{3,24}$`. `profiles` readable publicly (`P-01`), updatable by owner only (column-scoped grant). `user_roles` readable by owner/admin only; **zero client write policies**. `audit_logs` readable by admin/super_admin only; **zero client write policies**. Trigger auto-creates safe `Listener` fallback profile + `'user'` role on signup. |
+| `supabase/migrations/20261226000002_gate2_storage_buckets.sql` | `avatars` (public, 2 MiB, images only), `moderation-evidence` (private, 10 MiB, images only) | Users can manage `avatars` objects **only** under `{auth.uid()}/...` prefix. `moderation-evidence` readable/insertable by `moderator`/`admin`/`super_admin` only. No audio/video buckets. |
+
+Types: `src/lib/supabase/database.types.ts` (hand-maintained to match migration `001`; regenerate with Supabase CLI later).
 
 ## 1. Core entities
 

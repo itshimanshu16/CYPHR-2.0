@@ -121,3 +121,78 @@
   - Optional Node upgrade from `22.17.0` to `22.18+` later to silence transitive `EBADENGINE` warnings.
 - **Rollback / recovery:** Delete branch `chore/gate-1-scaffold` or revert commit before merging to `main` (zero DB/prod impact).
 - **Next step:** Review diff, commit & push `chore/gate-1-scaffold`, verify CI & Netlify preview deploy, then begin Gate 2 (`cypher-dev` Supabase Free project).
+
+## 2026-12-26 — OPS-0001: Close Gate 1 after PR #1 merge and Netlify preview verification
+
+- **AI tool/model:** Antigravity
+- **Branch:** `main` (synced at `ca473db`, merge of PR #1)
+- **Related roadmap milestone:** Gate 1 — Clean application foundation
+- **Risk:** Low (docs-only status update)
+- **Status:** Complete
+- **Verified facts:**
+  - PR #1 (`chore/gate-1-scaffold`, `d1dc225`) merged to `main` (`ca473db`). Local `main` fast-forwarded cleanly.
+  - Founder verified Netlify Free preview live at `https://cyphr2.netlify.app/health`: `status: ok`, `service: Cypher 2.0`, `environment: development`, `stage: gate-1-foundation`, `database: not configured`, SSR UTC timestamp `2026-12-26T17:27:14.700Z`.
+  - Tip recorded: avoid unnecessary `main` deploys just for doc edits to conserve Netlify Free 300 credits/month hard cap; set `VITE_APP_ENV=preview` on the next planned preview deploy.
+- **Note:** Did not independently query GitHub Actions API run status (no `gh` CLI installed); founder confirmed PR #1 merged.
+- **Next step:** Begin Gate 2 — create dedicated `cypher-dev` Supabase Free project (E-11) and approve initial Gate 2 schema/roles/RLS design before coding.
+
+## 2026-12-26 — GATE2-0001: Supabase SSR, versioned migrations, Auth UI, and RLS foundation
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-2-backend-foundation`
+- **Related roadmap milestone:** Gate 2 — Backend and security foundation
+- **Risk:** Medium (auth, env, schema, RLS — no production DB touched; `cypher-dev` only)
+- **Status:** Code complete & verified locally; **pending founder applying migrations & configuring Google OAuth in `cypher-dev` dashboard**
+- **Objective:** Connect `cypher-dev`, move public Supabase keys safely into gitignored `.env.local`, author least-privilege SQL migrations for identity/roles/audit/storage, and build Email/Password + Google OAuth flows using `@supabase/ssr`.
+- **Verified env hygiene:**
+  - Founder had pasted `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) into `.env.example`.
+  - Moved cleanly to gitignored `.env.local` using `VITE_` prefix; restored `.env.example` cleanly with blank `VITE_` placeholders (no values committed or printed).
+- **Files created/modified:**
+  - Migrations: `supabase/migrations/20261226000001_gate2_identity_roles_rls.sql`, `supabase/migrations/20261226000002_gate2_storage_buckets.sql`.
+  - Env & Supabase: `.env.example`, `src/lib/env.ts`, `src/lib/env.server.ts`, `src/lib/health.ts`, `src/lib/supabase/database.types.ts`, `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`.
+  - Auth module & routes: `src/features/auth/schemas.ts`, `src/features/auth/server.ts`, `src/routes/login.tsx`, `src/routes/auth.callback.tsx`, `src/routes/account.tsx`, `src/routes/__root.tsx`, `src/routes/health.tsx`, `src/routeTree.gen.ts`.
+  - Tests: `src/features/auth/schemas.test.ts`, `src/lib/env.test.ts`, `src/lib/health.test.ts`, `tests/e2e/smoke.spec.ts`.
+  - Docs: `docs/DATA_MODEL.md`, `docs/SECURITY.md`, `docs/OPEN_DECISIONS.md` (`P-01`, `P-02`), `docs/PROJECT_STATUS.md`, `docs/ROADMAP.md`, `docs/AI_HANDOFF.md`, `docs/PROJECT_LOG.md`.
+- **Key security controls & bugs caught:**
+  - Separated `public.user_roles` from `public.profiles`; zero client insert/update/delete policies on `user_roles` and `audit_logs`; no email stored in `profiles`; `has_role()` & `handle_new_user()` use `SECURITY DEFINER` + `SET search_path = ''`.
+  - All server auth checks call `supabase.auth.getUser()` (never trusting raw cookies or `getSession()`).
+  - Unit test caught Zod v4 ordering bug (`z.email().trim()` validates before trimming); fixed using `z.string().trim().toLowerCase().pipe(z.email())`.
+  - Improved mobile header wrapping/spacing (`flex-wrap`, `whitespace-nowrap`) after mobile Playwright caught a click-stability timeout on `Pixel 7`.
+- **Tests and verification (exact results):**
+  - `npm install @supabase/supabase-js @supabase/ssr --no-audit --no-fund`: **PASS** (15 packages added).
+  - `npm run check`: **PASS** (`tsc --noEmit` 0 errors, `eslint .` 0 errors/0 warnings, `prettier --check .`, `vitest run` 3 files / 12/12 tests, `vite build` client + SSR + Netlify entry point).
+  - `npm run test:e2e`: **PASS** (4/4 desktop Chrome + mobile `Pixel 7`; live `/health` check reached `cypher-dev` and returned `reachable`; `/login` rendered; 0 console errors; 0 HTTP >=400 responses).
+  - **Not yet tested live:** signup/signin/OAuth/profile-edit/RLS negative tests (requires migrations applied + Google OAuth enabled in `cypher-dev`).
+- **Next step:** Founder applies both SQL migrations in `cypher-dev`, configures Redirect URLs + Google OAuth, and runs live auth/RLS smoke checks before merging to `main` and starting Gate 3.
+
+## 2026-12-27 — GATE2-0002: Verify live `cypher-dev` migrations, auth session, and anon RLS
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-2-backend-foundation`
+- **Related roadmap milestone:** Gate 2 — Backend and security foundation
+- **Risk:** Low (read-only verification probes + docs update)
+- **Status:** Complete (remaining: grant dev `admin`, authenticated negative RLS test, Google OAuth redirect check)
+- **Verified results:**
+  - Founder ran both Gate 2 SQL migrations in `cypher-dev` and confirmed live sign-in at `http://localhost:5174/account` (`user` role auto-provisioned; email served from `auth.getUser()`, not `profiles`).
+  - Anon HTTP RLS/storage probes against `cypher-dev`:
+    - `GET /rest/v1/profiles?select=*` -> HTTP `200` (`rows=1`, cols `id,username,display_name,avatar_url,bio,created_at,updated_at`).
+    - `GET /rest/v1/user_roles?select=*` -> HTTP `401` (`42501`).
+    - `GET /rest/v1/audit_logs?select=*` -> HTTP `401` (`42501`).
+    - `POST /rest/v1/user_roles` (`role: admin`) -> HTTP `401` (`42501`).
+    - `POST /rest/v1/profiles` -> HTTP `401` (`42501`).
+    - `POST /storage/v1/object/list/moderation-evidence` -> HTTP `200` `[]`.
+- **Not yet tested:** Authenticated second-user cross-profile update denial and Google OAuth end-to-end callback (also note dev server ran on port `5174`, so add `http://localhost:5174/auth/callback` to Supabase Redirect URLs if testing there).
+- **Next step:** Grant dev account `admin` via SQL Editor, commit/push Gate 2 branch, and begin Gate 3 (first Music Catalogue + 1–10 Quick Rating vertical slice).
+
+## 2026-12-27 — GATE2-0003: Verify dev admin role, storage buckets, and fix `npm run dev`
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-2-backend-foundation`
+- **Risk:** Low (dev config fix + docs update)
+- **Status:** Complete (Gate 2 branch ready to commit/push & open PR)
+- **Verified facts:**
+  - Storage buckets confirmed via Supabase SQL screenshot: `avatars` (public, 2097152, jpeg/png/webp), `moderation-evidence` (private, 10485760, jpeg/png/webp).
+  - Disabled local Deno Edge Functions emulation in `vite.config.ts` (`dev: { edgeFunctions: { enabled: false } }`) to resolve `@netlify/edge-functions-dev` `--allow-scripts` crash on Windows; verified `tsc --noEmit` (0 errors), Prettier check, and `vite build` (client + SSR + Netlify entry point), and founder verified `npm run dev` runs cleanly.
+  - Founder granted `admin` role in `public.user_roles` via SQL Editor and confirmed `/account` reflects it live.
+- **Note:** Background Windows `vite dev` smoke test hit a transient V8 Zone OOM alongside leftover port `5173` process; founder ran `npm run dev` cleanly in their terminal.
+- **Next step:** Commit and push `feat/gate-2-backend-foundation`, then start **Gate 3 + Gate 4 core vertical slice** (Admin Artist/Song management -> Public Song Page with official embed/link -> Signed-in quick 1–10 rating with DB uniqueness + atomic aggregate).

@@ -1,6 +1,6 @@
 # Cypher 2.0 — Security Baseline
 
-> **Status:** Requirements only. Do not describe any control below as implemented until code, policies and tests prove it.
+> **Status:** Gate 2 auth/role/RLS/storage controls **authored in code and SQL migrations** (26 December 2026). **RLS policies are NOT yet verified live** until migrations are applied in `cypher-dev` and tested with guest/user/admin accounts.
 
 ## 1. Identity and authorization
 

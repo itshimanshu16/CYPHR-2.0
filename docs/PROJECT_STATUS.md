@@ -1,7 +1,7 @@
 # Cypher 2.0 — Project Status
 
-> **Status:** GATE 1 SCAFFOLD VERIFIED LOCALLY (NO PRODUCT FEATURES OR DB YET)
-> **Last updated:** 26 December 2026
+> **Status:** GATE 2 LIVE ON `cypher-dev` — ANON RLS & AUTH ACCOUNT PAGE VERIFIED
+> **Last updated:** 27 December 2026
 
 ## Verified state
 
@@ -27,12 +27,41 @@
   - Verified passing: `npm run check` (`typecheck`, `lint` 0 errors/0 warnings, `format:check`, `vitest run` 5/5, `vite build` incl. Netlify SSR entry point) and `npm run test:e2e` (4/4 Playwright Chromium desktop + mobile `Pixel 7`).
   - Verified installed TanStack Start `1.170.3` `createServerFn` API uses `.validator(...)`.
 
+- [x] **Gate 1 clean application scaffold merged & verified live on Netlify preview (26 Dec 2026):**
+  - PR #1 (`chore/gate-1-scaffold`, `d1dc225`) merged into `main` (`ca473db`).
+  - Deployed to Netlify Free preview at `https://cyphr2.netlify.app`; founder confirmed `/` and `/health` load cleanly (`status: ok`, `service: Cypher 2.0`, `stage: gate-1-foundation`, `database: not configured`, SSR timestamp rendered).
+  - *Note:* `VITE_APP_ENV` currently falls back to `development` on preview; set `VITE_APP_ENV=preview` in Netlify env vars on the next planned redeploy (no need to spend credits just for that right now).
+
+- [x] **Gate 2 backend & auth foundation code completed & verified locally (26 Dec 2026, branch `feat/gate-2-backend-foundation`):**
+  - Founder created `cypher-dev` Supabase Free project (E-11); public env vars (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` `sb_publishable_...`) moved cleanly from `.env.example` into gitignored `.env.local` (`.env.example` restored clean with `VITE_` placeholders).
+  - Confirmed **P-01** (guests browse public pages), **P-02** (login required to rate), and **both Email/Password + Google OAuth** for dev auth.
+  - Installed `@supabase/supabase-js` and `@supabase/ssr` via `npm`.
+  - Authored versioned migrations: `supabase/migrations/20261226000001_gate2_identity_roles_rls.sql` (`profiles`, separated `user_roles`, append-only `audit_logs`, `has_role()`, `handle_new_user()` trigger, RLS + column grants) and `20261226000002_gate2_storage_buckets.sql` (`avatars`, `moderation-evidence`).
+  - Added browser/SSR Supabase clients (`src/lib/supabase/client.ts`, `server.ts` using verified `getCookies`/`setCookie`/`setResponseHeader`), `database.types.ts`, `src/lib/env.server.ts`, Zod auth schemas + open-redirect sanitizer (`src/features/auth/schemas.ts`), server functions using `.validator(...)` (`src/features/auth/server.ts`, verified `getUser()`), `/login`, `/auth/callback`, `/account`, header auth nav, and live `/health` Supabase ping.
+  - Verified passing: `npm run check` (typecheck 0 errors, lint 0 errors/0 warnings, format check, Vitest 3 files / 12/12 tests, Vite build) and `npm run test:e2e` (4/4 Playwright desktop + mobile `Pixel 7`, live `cypher-dev` reachable, 0 console errors, 0 failed HTTP responses).
+
+- [x] **Gate 2 migrations applied & verified live on `cypher-dev` (27 Dec 2026):**
+  - Founder ran both SQL migrations (`001_gate2_identity_roles_rls.sql`, `002_gate2_storage_buckets.sql`) in `cypher-dev`.
+  - Founder confirmed real sign-in and `/account` page loaded live (`http://localhost:5174/account`) showing private email from `auth.getUser()` and server-managed role `user`.
+  - Live anon RLS & storage probe verified against `cypher-dev`:
+    - `GET /rest/v1/profiles` → HTTP 200 (`rows=1`, cols `id,username,display_name,avatar_url,bio,created_at,updated_at` — **no email/role**).
+    - `GET /rest/v1/user_roles` → HTTP 401 (`42501` denied).
+    - `GET /rest/v1/audit_logs` → HTTP 401 (`42501` denied).
+    - `POST /rest/v1/user_roles` (`role: admin`) → HTTP 401 (`42501` blocked).
+    - `POST /rest/v1/profiles` → HTTP 401 (`42501` blocked).
+    - `POST /storage/v1/object/list/moderation-evidence` → HTTP 200 `[]`.
+
+- [x] **Gate 2 `admin` role & `npm run dev` fix verified live (27 Dec 2026):**
+  - Founder confirmed `storage.buckets` (`avatars` public 2 MiB images, `moderation-evidence` private 10 MiB images).
+  - Founder granted `admin` via explicit `cypher-dev` SQL Editor insert and confirmed `/account` displays server-managed `admin` role.
+  - Fixed `@netlify/edge-functions-dev` `--allow-scripts` crash in `npm run dev` by setting `dev: { edgeFunctions: { enabled: false } }` in `vite.config.ts` (standard Netlify Functions production deploy unaffected); founder verified `npm run dev` boots cleanly.
+
 ## Not yet verified or implemented
 
-- [ ] Merge `chore/gate-1-scaffold` to `main` and verify GitHub Actions CI runs green remotely.
-- [ ] Configure Netlify Free preview deployment connected to `itshimanshu16/CYPHR-2.0` (manual founder/dashboard setup).
+- [ ] Run authenticated second-user negative RLS check (User B cannot edit User A's profile or self-insert `user_roles`).
+- [ ] Confirm Google OAuth callback redirect works end-to-end.
 - [ ] Review/rotate any live credentials if the old Firebase/Sentry project is still active (external account check).
-- [ ] Dedicated Supabase Free development project (`cypher-dev`) created (Gate 2 — not started).
+- [ ] Separate production Supabase project (`cypher-production`) created before public launch.
 - [ ] Separate Supabase production project provisioned (pre-launch — not started).
 - [ ] Authentication configured.
 - [ ] Storage buckets and policies configured.
@@ -51,6 +80,4 @@ ADR-0001 is **Accepted** and E-11 is **Approved** (dedicated Supabase Free cloud
 
 ## Next task
 
-1. Review, commit, and push `chore/gate-1-scaffold` (then merge to `main` and confirm GitHub Actions CI passes).
-2. Connect Netlify Free to `itshimanshu16/CYPHR-2.0` to verify preview deployment (monitor 300 credits/month hard cap).
-3. Proceed to **Gate 2** (create dedicated `cypher-dev` Supabase Free project, install `@supabase/supabase-js` + `@supabase/ssr`, set up versioned migrations, Auth, and RLS).
+Founder applies the 2 SQL migrations in `cypher-dev`, configures Redirect URLs + Google OAuth in Supabase Dashboard, and verifies live signup/login/profile/RLS checks. Once verified, merge `feat/gate-2-backend-foundation` and begin **Gate 3 — Admin & Music Catalogue** (first vertical slice!).

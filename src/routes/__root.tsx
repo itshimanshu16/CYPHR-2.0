@@ -7,10 +7,18 @@ import {
   type ErrorComponentProps,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { getAuthStatusFn } from '@/features/auth/server'
 import { publicEnv } from '@/lib/env'
 import appCss from '@/styles/app.css?url'
 
 export const Route = createRootRoute({
+  loader: async () => {
+    const auth = await getAuthStatusFn()
+    return {
+      isAuthenticated: Boolean(auth.user),
+      isAuthConfigured: auth.isConfigured,
+    }
+  },
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -33,6 +41,8 @@ export const Route = createRootRoute({
 })
 
 function RootLayout() {
+  const { isAuthenticated, isAuthConfigured } = Route.useLoaderData()
+
   return (
     <RootDocument>
       <div className="flex min-h-screen flex-col bg-canvas text-text-primary">
@@ -41,10 +51,10 @@ function RootLayout() {
         </a>
 
         <header className="border-b border-border-subtle bg-surface/90">
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6 sm:py-4">
             <Link
               to="/"
-              className="inline-flex items-baseline gap-2 font-display text-xl font-bold tracking-tight text-text-primary no-underline"
+              className="inline-flex shrink-0 items-baseline gap-1.5 whitespace-nowrap font-display text-lg font-bold tracking-tight text-text-primary no-underline sm:gap-2 sm:text-xl"
             >
               <span>{publicEnv.VITE_APP_NAME}</span>
               <span className="font-mono text-[0.65rem] font-medium uppercase tracking-widest text-accent">
@@ -52,20 +62,45 @@ function RootLayout() {
               </span>
             </Link>
 
-            <nav aria-label="Primary navigation" className="flex items-center gap-4 text-sm">
+            <nav
+              aria-label="Primary navigation"
+              className="flex shrink-0 items-center gap-2 text-sm sm:gap-4"
+            >
               <Link
                 to="/"
                 activeOptions={{ exact: true }}
-                className="rounded-sm px-2 py-1 text-text-secondary transition-colors hover:text-text-primary [&.active]:text-text-primary [&.active]:underline [&.active]:decoration-accent [&.active]:underline-offset-4"
+                className="whitespace-nowrap rounded-sm px-1.5 py-1 text-text-secondary transition-colors hover:text-text-primary sm:px-2 [&.active]:text-text-primary [&.active]:underline [&.active]:decoration-accent [&.active]:underline-offset-4"
               >
                 Overview
               </Link>
               <Link
                 to="/health"
-                className="rounded-sm px-2 py-1 text-text-secondary transition-colors hover:text-text-primary [&.active]:text-text-primary [&.active]:underline [&.active]:decoration-accent [&.active]:underline-offset-4"
+                className="whitespace-nowrap rounded-sm px-1.5 py-1 text-text-secondary transition-colors hover:text-text-primary sm:px-2 [&.active]:text-text-primary [&.active]:underline [&.active]:decoration-accent [&.active]:underline-offset-4"
               >
                 Status
               </Link>
+              {isAuthenticated ? (
+                <Link
+                  to="/account"
+                  className="whitespace-nowrap rounded-md border border-border-strong px-2.5 py-1.5 text-text-primary transition-colors hover:bg-surface-elevated sm:px-3 [&.active]:border-accent"
+                >
+                  Account
+                </Link>
+              ) : isAuthConfigured ? (
+                <Link
+                  to="/login"
+                  className="whitespace-nowrap rounded-md bg-accent px-2.5 py-1.5 font-medium text-accent-contrast transition-colors hover:bg-accent-hover sm:px-3"
+                >
+                  Sign in
+                </Link>
+              ) : (
+                <Link
+                  to="/login"
+                  className="whitespace-nowrap rounded-md border border-border-strong px-2.5 py-1.5 text-text-secondary transition-colors hover:text-text-primary sm:px-3"
+                >
+                  Sign in
+                </Link>
+              )}
             </nav>
           </div>
         </header>
@@ -77,8 +112,8 @@ function RootLayout() {
         <footer className="border-t border-border-subtle bg-surface">
           <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p>
-              {publicEnv.VITE_APP_NAME} — Gate 1 foundation shell. Public, content-centred Desi Hip
-              Hop community.
+              {publicEnv.VITE_APP_NAME} — Gate 2 backend foundation. Public, content-centred Desi
+              Hip Hop community.
             </p>
             <p className="font-mono uppercase tracking-wider">Env: {publicEnv.VITE_APP_ENV}</p>
           </div>

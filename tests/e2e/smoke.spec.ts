@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-test.describe('Gate 1 foundation smoke tests', () => {
-  test('renders overview page, navigates to /health, and has no console errors', async ({
+test.describe('Application smoke tests', () => {
+  test('renders overview, checks /health and /login, and has no console errors', async ({
     page,
   }) => {
     const consoleErrors: string[] = []
@@ -30,7 +30,13 @@ test.describe('Gate 1 foundation smoke tests', () => {
     await page.getByRole('link', { name: 'Status', exact: true }).click()
     await expect(page).toHaveURL(/\/health$/)
     await expect(page.getByRole('heading', { name: 'System Status' })).toBeVisible()
-    await expect(page.getByText('not configured')).toBeVisible()
+    await expect(page.getByText(/^(not configured|reachable)$/)).toBeVisible()
+
+    await page.getByRole('link', { name: 'Sign in', exact: true }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(
+      page.getByRole('heading', { name: /^(Sign in|Authentication not configured)$/ }),
+    ).toBeVisible()
 
     expect(failedResponses).toEqual([])
     expect(consoleErrors).toEqual([])

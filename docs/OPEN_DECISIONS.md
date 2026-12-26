@@ -24,8 +24,8 @@
 
 | ID | Decision | Recommended default | Must decide before |
 |---|---|---|---|
-| P-01 | Can guests browse? | Yes, public catalogue pages are readable | Auth implementation |
-| P-02 | Must login be required to rate? | Yes, to enforce one rating/account/song | Rating submissions |
+| P-01 | Can guests browse? | Yes, public catalogue pages are readable | **Confirmed (26 Dec 2026)** |
+| P-02 | Must login be required to rate? | Yes, to enforce one rating/account/song | **Confirmed (26 Dec 2026)** |
 | P-03 | Can users edit their rating? | Yes; latest valid rating is counted | Rating backend |
 | P-04 | Are reactions/verdicts optional? | Yes | Rating UI |
 | P-05 | Initial reaction tag list and selection cap? | Small curated set; up to 3 optional tags is a candidate | Rating UI |

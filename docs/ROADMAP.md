@@ -18,20 +18,22 @@
 - [x] Establish lint, format, type-check, unit test (Vitest), browser test (Playwright), build scripts, and GitHub Actions CI workflow (`.github/workflows/ci.yml`).
 - [x] Create responsive app shell, centralized `@theme` design tokens, and original `public/favicon.svg`.
 - [x] Add route error boundary, custom 404 view, `/` overview, and `/health` status route.
-- [ ] Merge `chore/gate-1-scaffold`, verify remote GitHub Actions CI run, and configure Netlify Free preview deployment.
+- [x] Merge `chore/gate-1-scaffold` (PR #1, `ca473db`) and verify Netlify Free preview deployment (`https://cyphr2.netlify.app/` and `/health` confirmed working by founder on 26 December 2026).
 
-**Exit gate:** Fresh application runs locally and passes all local checks (done); pending remote CI check and Netlify preview deploy verification before closing Gate 1.
+**Exit gate:** **Passed** — fresh application runs locally and on Netlify preview; all local checks pass; zero legacy source imported. *(Optional later: confirm remote GitHub Actions check status explicitly & set `VITE_APP_ENV=preview` in Netlify env vars on next milestone deploy.)*
 
 ## Gate 2 — Backend and security foundation
 
-- [ ] Set up **dedicated Supabase Free cloud development project** (E-11 approved; no Docker/local Supabase required initially). Keep production on a completely separate Supabase project.
-- [ ] Establish versioned migrations (`supabase/migrations/`) and generated database types.
-- [ ] Implement authentication and approved role model.
-- [ ] Implement and test RLS policies.
-- [ ] Establish storage buckets and file policy.
-- [ ] Establish secure environment-variable handling.
+- [x] Set up **dedicated Supabase Free cloud development project** (`cypher-dev`, E-11 approved; configured in gitignored `.env.local`). Keep production on a completely separate Supabase project.
+- [x] Author versioned migrations (`supabase/migrations/`) and matching TypeScript database types (`src/lib/supabase/database.types.ts`).
+- [x] Implement `@supabase/ssr` Auth foundation (Email/Password + Google OAuth, PKCE `/auth/callback`, `/login`, `/account`, server-verified `getUser()`, separated `user_roles` table with no client write policies).
+- [x] Author RLS policies and storage buckets/policies (`avatars`, `moderation-evidence`).
+- [x] Establish secure environment-variable handling (`VITE_` public vs `src/lib/env.server.ts`, `.env.local` gitignored, `.env.example` clean).
+- [x] **Gate 2 live verification (partial, 27 Dec 2026):** Both migrations applied in `cypher-dev`; real Auth sign-in + `/account` verified (`user` role auto-assigned, private email kept out of `profiles`); anon RLS & private storage probes verified denied/blocked.
+- [x] Grant founder `admin` role via SQL Editor and confirm `/account` displays it (27 Dec 2026); storage buckets verified live; `npm run dev` Netlify Edge Functions dev crash fixed.
+- [ ] Authenticated cross-user RLS negative check + Google OAuth end-to-end callback verification.
 
-**Exit gate:** Guest/user/admin access tests pass; no client can bypass protected operations; migrations can be reproduced from a clean database.
+**Exit gate:** Pending live migration execution + guest/user/admin RLS verification in `cypher-dev`.
 
 ## Gate 3 — Admin and music catalogue
 
