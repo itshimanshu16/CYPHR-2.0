@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
+import { ReportButton } from '@/features/community/components/ReportButton'
 import {
   deleteReviewFn,
   listSongReviewsFn,
@@ -272,7 +273,13 @@ export function SongReviewsSection({
                       Delete
                     </button>
                   </div>
-                ) : null}
+                ) : (
+                  <ReportButton
+                    targetType="review"
+                    targetId={review.id}
+                    isAuthenticated={isAuthenticated}
+                  />
+                )}
               </div>
             </article>
           ))}

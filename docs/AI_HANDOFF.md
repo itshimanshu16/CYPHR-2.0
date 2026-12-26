@@ -42,14 +42,14 @@ Cypher 2.0 is a DHH music discovery, audience rating/review and public community
 
 ## Current task / next step
 
-**Gate 4 Slice 2 is LIVE & VERIFIED on `cypher-dev` (branch `feat/gate-4-verdicts-tags-reviews`).**
+**Gate 5 Public Community & Moderation Queue is LIVE & VERIFIED on `cypher-dev` (branch `feat/gate-5-public-community`).**
 
-- Migrations `20261227000003` & `20261227000004` applied; **8/8 live `anon` RLS/RPC probes passed** (`get_song_jantas_take`, `reviews`, `review_reactions`, `reaction_tags` HTTP `200`; `GET rating_tags` and all `POST` writes HTTP `401`).
-- Founder confirmed verdicts, reaction tags (max 3), **"The Janta's Take"**, written reviews, and helpful toggles all working live.
+- Migration `20261227000005` applied; **8/8 live `anon` RLS/RPC probes passed** (`GET posts`/`post_reactions`/`comments` HTTP `200`; `GET reports`, all `POST` writes, and `record_staff_audit()` HTTP `401`).
+- `/community` supports Instagram-style **inline expandable comments & replies** (lazy-loaded on click, live count updates) plus shareable `/community/$postId` permalink.
 
-Next milestone: **Gate 5 — Public Community** (public posts, optional song/artist links, public comments & replies, likes, reports & `/admin` moderation queue — strictly zero DMs/private inbox/private chat!).
+Next milestone: **Gate 6 — Creator Profiles & Public Collaboration Board** (strictly public profiles & public opportunity listings/interest — zero DMs/private chat!).
 
 ## Last verification
 
-- Live `cypher-dev` Gate 4 Slice 2 probes (27 Dec 2026): **8/8 PASS**.
-- Previous `npm run check` (`tsc`, `eslint`, `prettier`, **30/30 Vitest**, `vite build`): **PASS** (`GATE4-0001` / `GATE4-0002`).
+- Live `cypher-dev` Gate 5 probes (27 Dec 2026): **8/8 PASS**.
+- `tsc`, `eslint`, `prettier`, `vite build` after inline-replies upgrade (see `GATE5-0002`).

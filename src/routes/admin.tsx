@@ -7,21 +7,26 @@ import {
   adminGetCatalogOverviewFn,
   adminUpdateSongStatusFn,
 } from '@/features/catalog/server'
+import { REPORT_REASON_LABELS } from '@/features/community/constants'
+import { staffListReportsFn, staffResolveReportFn } from '@/features/community/server'
 import type { ContentStatus, ReleaseType } from '@/lib/supabase/database.types'
 
 export const Route = createFileRoute('/admin')({
   loader: async () => {
-    const overview = await adminGetCatalogOverviewFn()
+    const [overview, reports] = await Promise.all([
+      adminGetCatalogOverviewFn(),
+      staffListReportsFn(),
+    ])
     if (!overview.isAuthenticated) {
       throw redirect({ to: '/login', search: { next: '/admin' } })
     }
-    return overview
+    return { overview, reports }
   },
   component: AdminPage,
 })
 
 function AdminPage() {
-  const overview = Route.useLoaderData()
+  const { overview, reports } = Route.useLoaderData()
   const router = useRouter()
 
   const [artistName, setArtistName] = useState('')
@@ -151,6 +156,11 @@ function AdminPage() {
 
   async function handleToggleStatus(songId: string, nextStatus: ContentStatus) {
     await adminUpdateSongStatusFn({ data: { songId, status: nextStatus } })
+    await router.invalidate()
+  }
+
+  async function handleResolveReport(reportId: string, resolution: 'dismiss' | 'hide_content') {
+    await staffResolveReportFn({ data: { reportId, resolution } })
     await router.invalidate()
   }
 
@@ -522,6 +532,57 @@ function AdminPage() {
                     </button>
                   )}
                 </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold text-text-primary">
+          Moderation queue ({reports.items.filter((r) => r.status === 'open').length} open)
+        </h2>
+        {reports.items.length === 0 ? (
+          <p className="rounded-lg border border-border-subtle bg-surface p-6 text-sm text-text-muted">
+            No user reports filed yet.
+          </p>
+        ) : (
+          <div className="divide-y divide-border-subtle rounded-lg border border-border-subtle bg-surface">
+            {reports.items.map((report) => (
+              <div
+                key={report.id}
+                className="flex flex-wrap items-start justify-between gap-4 px-5 py-4"
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider">
+                    <span className="text-status-warn">{REPORT_REASON_LABELS[report.reason]}</span>
+                    <span className="text-text-muted">· {report.targetType}</span>
+                    <span className="text-text-muted">· {report.status}</span>
+                  </div>
+                  <p className="text-sm text-text-primary">&ldquo;{report.targetPreview}&rdquo;</p>
+                  {report.details ? (
+                    <p className="text-xs text-text-secondary">Note: {report.details}</p>
+                  ) : null}
+                </div>
+
+                {report.status === 'open' ? (
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleResolveReport(report.id, 'hide_content')}
+                      className="cursor-pointer rounded-md border border-status-error/50 px-3 py-1.5 text-xs font-medium text-status-error hover:bg-status-error/10"
+                    >
+                      Hide content
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleResolveReport(report.id, 'dismiss')}
+                      className="cursor-pointer rounded-md border border-border-strong px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-elevated"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>

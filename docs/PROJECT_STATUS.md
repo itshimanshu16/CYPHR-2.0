@@ -1,6 +1,6 @@
 # Cypher 2.0 — Project Status
 
-> **Status:** GATE 4 SLICE 2 LIVE & VERIFIED ON `cypher-dev`
+> **Status:** GATE 5 PUBLIC COMMUNITY & MODERATION LIVE & VERIFIED ON `cypher-dev`
 > **Last updated:** 27 December 2026
 
 ## Verified state
@@ -81,6 +81,16 @@
   - Caught & fixed `rt.slug` -> `rt.tag_slug` in `get_song_jantas_take()` and changed `upsertReviewFn` from `.upsert()` to explicit `INSERT`/`UPDATE { body }` to honor column-scoped grants.
   - Founder confirmed verdicts, tags (max 3), **"The Janta's Take"**, written reviews, and helpful toggles all working live.
   - **8/8 live anon probes passed:** `get_song_jantas_take` RPC, `reviews`, `review_reactions`, `reaction_tags` HTTP `200`; `GET rating_tags` and all `POST` writes HTTP `401`.
+
+- [x] **Gate 5 Public Community & Moderation Queue coded & verified locally (27 Dec 2026, branch `feat/gate-5-public-community`):**
+  - Authored `supabase/migrations/20261227000005_gate5_community_and_moderation.sql` (`posts`, `post_reactions`, `comments` w/ max-2-level DB trigger, `reports`, `record_staff_audit()` RPC; **zero DMs/private inbox/chat tables**).
+  - Built `/community` feed (categories, optional song/artist link, likes, delete own, report), `/community/$postId` thread, reusable `PublicCommentsThread` (posts + songs), `ReportButton` (posts, comments, reviews), and `/admin` Moderation Queue (`Hide content` / `Dismiss`).
+  - Passed `vite build`, `tsc --noEmit` (0 errors), `eslint .` (0 errors/0 warnings), `prettier`, and `vitest run` (**8 files, 33/33 tests**).
+
+- [x] **Gate 5 live verification & inline replies UX upgrade (27 Dec 2026):**
+  - Migration `20261227000005_gate5_community_and_moderation.sql` applied; founder confirmed posts, replies, song discussion, and `/admin` Moderation Queue all working live.
+  - **8/8 live anon RLS/RPC probes passed:** `GET` `posts` (`rows=2`), `post_reactions`, `comments` (`rows=2`) HTTP `200`; `GET reports`, all `POST` writes, and `record_staff_audit()` RPC HTTP `401`.
+  - Upgraded `/community` feed so clicking **`Replies (N)`** expands comments & replies **inline right under the post** (Instagram-style, lazy-loaded via `listCommentsFn`, live count updates; keeps `/community/$postId` as shareable permalink).
 
 ## Not yet verified or implemented
 

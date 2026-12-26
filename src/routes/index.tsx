@@ -20,7 +20,7 @@ const PRODUCT_PILLARS = [
     title: 'Public DHH Community',
     detail:
       'Open posts, comments and replies tied to music and culture. No direct messages or private inboxes.',
-    status: 'Gate 5',
+    status: 'Live slice',
   },
   {
     title: 'Creators & Beef Archive',
@@ -59,6 +59,12 @@ function HomePage() {
             className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-elevated"
           >
             Explore artists
+          </Link>
+          <Link
+            to="/community"
+            className="inline-flex min-h-11 items-center rounded-md border border-border-strong px-5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-elevated"
+          >
+            Community feed
           </Link>
         </div>
       </section>

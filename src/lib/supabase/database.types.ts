@@ -8,6 +8,13 @@ export type SongArtistRole = 'main' | 'featured'
 export type MusicProvider = 'spotify' | 'youtube' | 'apple_music' | 'soundcloud'
 export type RatingVerdict =
   'banger' | 'on_repeat' | 'hits_different' | 'solid_track' | 'not_my_vibe' | 'didnt_hit'
+export type PostCategory =
+  'releases' | 'lyrics_bars' | 'artists' | 'beef_diss' | 'underground' | 'opinions' | 'culture'
+export type CommentTargetType = 'post' | 'song'
+export type ReportTargetType = 'post' | 'comment' | 'review'
+export type ReportReason =
+  'spam' | 'harassment' | 'hate' | 'misinformation' | 'impersonation' | 'copyright' | 'other'
+export type ReportStatus = 'open' | 'dismissed' | 'actioned'
 
 /**
  * Hand-maintained types matching supabase/migrations/20261226* and 20261227*.
@@ -319,6 +326,111 @@ export interface Database {
         Update: never
         Relationships: []
       }
+      posts: {
+        Row: {
+          id: string
+          user_id: string
+          category: PostCategory
+          body: string
+          linked_song_id: string | null
+          linked_artist_id: string | null
+          status: ContentStatus
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          category?: PostCategory
+          body: string
+          linked_song_id?: string | null
+          linked_artist_id?: string | null
+          status?: ContentStatus
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          status?: ContentStatus
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      post_reactions: {
+        Row: {
+          post_id: string
+          user_id: string
+          created_at: string
+        }
+        Insert: {
+          post_id: string
+          user_id: string
+          created_at?: string
+        }
+        Update: never
+        Relationships: []
+      }
+      comments: {
+        Row: {
+          id: string
+          user_id: string
+          target_type: CommentTargetType
+          target_id: string
+          parent_comment_id: string | null
+          body: string
+          status: ContentStatus
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          target_type: CommentTargetType
+          target_id: string
+          parent_comment_id?: string | null
+          body: string
+          status?: ContentStatus
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          status?: ContentStatus
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          id: string
+          reporter_id: string
+          target_type: ReportTargetType
+          target_id: string
+          reason: ReportReason
+          details: string | null
+          status: ReportStatus
+          resolved_by: string | null
+          resolved_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          reporter_id: string
+          target_type: ReportTargetType
+          target_id: string
+          reason: ReportReason
+          details?: string | null
+          status?: ReportStatus
+          resolved_by?: string | null
+          resolved_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          status?: ReportStatus
+          resolved_by?: string | null
+          resolved_at?: string | null
+        }
+        Relationships: []
+      }
       song_rating_aggregates: {
         Row: {
           song_id: string
@@ -398,6 +510,16 @@ export interface Database {
         }
         Returns: Json
       }
+      record_staff_audit: {
+        Args: {
+          _action: string
+          _target_type: string
+          _target_id?: string | null
+          _reason?: string | null
+          _metadata?: Json
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: AppRole
@@ -406,6 +528,11 @@ export interface Database {
       song_artist_role: SongArtistRole
       music_provider: MusicProvider
       rating_verdict: RatingVerdict
+      post_category: PostCategory
+      comment_target_type: CommentTargetType
+      report_target_type: ReportTargetType
+      report_reason: ReportReason
+      report_status: ReportStatus
     }
     CompositeTypes: Record<string, never>
   }

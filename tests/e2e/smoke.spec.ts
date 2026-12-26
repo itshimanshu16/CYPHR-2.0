@@ -35,6 +35,10 @@ test.describe('Application smoke tests', () => {
     await expect(page).toHaveURL(/\/artists/)
     await expect(page.getByRole('heading', { name: 'DHH Artist Directory' })).toBeVisible()
 
+    await page.getByRole('link', { name: 'Community', exact: true }).click()
+    await expect(page).toHaveURL(/\/community/)
+    await expect(page.getByRole('heading', { name: /DHH Feed/i })).toBeVisible()
+
     await page.getByRole('link', { name: 'Status', exact: true }).click()
     await expect(page).toHaveURL(/\/health$/)
     await expect(page.getByRole('heading', { name: 'System Status' })).toBeVisible()

@@ -17,6 +17,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
 import { Route as ArtistsSlugRouteImport } from './routes/artists.$slug'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as CommunityIndexRouteImport } from './routes/community.index'
+import { Route as CommunityPostIdRouteImport } from './routes/community.$postId'
 import { Route as SongsIndexRouteImport } from './routes/songs.index'
 import { Route as SongsSlugRouteImport } from './routes/songs.$slug'
 
@@ -60,6 +62,16 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommunityIndexRoute = CommunityIndexRouteImport.update({
+  id: '/community/',
+  path: '/community/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityPostIdRoute = CommunityPostIdRouteImport.update({
+  id: '/community/$postId',
+  path: '/community/$postId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SongsIndexRoute = SongsIndexRouteImport.update({
   id: '/songs/',
   path: '/songs/',
@@ -79,8 +91,10 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/artists/$slug': typeof ArtistsSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/community/$postId': typeof CommunityPostIdRoute
   '/songs/$slug': typeof SongsSlugRoute
   '/artists/': typeof ArtistsIndexRoute
+  '/community/': typeof CommunityIndexRoute
   '/songs/': typeof SongsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -91,8 +105,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/artists/$slug': typeof ArtistsSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/community/$postId': typeof CommunityPostIdRoute
   '/songs/$slug': typeof SongsSlugRoute
   '/artists': typeof ArtistsIndexRoute
+  '/community': typeof CommunityIndexRoute
   '/songs': typeof SongsIndexRoute
 }
 export interface FileRoutesById {
@@ -104,8 +120,10 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/artists/$slug': typeof ArtistsSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/community/$postId': typeof CommunityPostIdRoute
   '/songs/$slug': typeof SongsSlugRoute
   '/artists/': typeof ArtistsIndexRoute
+  '/community/': typeof CommunityIndexRoute
   '/songs/': typeof SongsIndexRoute
 }
 export interface FileRouteTypes {
@@ -118,8 +136,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/artists/$slug'
     | '/auth/callback'
+    | '/community/$postId'
     | '/songs/$slug'
     | '/artists/'
+    | '/community/'
     | '/songs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -130,8 +150,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/artists/$slug'
     | '/auth/callback'
+    | '/community/$postId'
     | '/songs/$slug'
     | '/artists'
+    | '/community'
     | '/songs'
   id:
     | '__root__'
@@ -142,8 +164,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/artists/$slug'
     | '/auth/callback'
+    | '/community/$postId'
     | '/songs/$slug'
     | '/artists/'
+    | '/community/'
     | '/songs/'
   fileRoutesById: FileRoutesById
 }
@@ -155,8 +179,10 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ArtistsSlugRoute: typeof ArtistsSlugRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  CommunityPostIdRoute: typeof CommunityPostIdRoute
   SongsSlugRoute: typeof SongsSlugRoute
   ArtistsIndexRoute: typeof ArtistsIndexRoute
+  CommunityIndexRoute: typeof CommunityIndexRoute
   SongsIndexRoute: typeof SongsIndexRoute
 }
 
@@ -218,6 +244,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/community/': {
+      id: '/community/'
+      path: '/community'
+      fullPath: '/community/'
+      preLoaderRoute: typeof CommunityIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community/$postId': {
+      id: '/community/$postId'
+      path: '/community/$postId'
+      fullPath: '/community/$postId'
+      preLoaderRoute: typeof CommunityPostIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/songs/': {
       id: '/songs/'
       path: '/songs'
@@ -243,8 +283,10 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ArtistsSlugRoute: ArtistsSlugRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  CommunityPostIdRoute: CommunityPostIdRoute,
   SongsSlugRoute: SongsSlugRoute,
   ArtistsIndexRoute: ArtistsIndexRoute,
+  CommunityIndexRoute: CommunityIndexRoute,
   SongsIndexRoute: SongsIndexRoute,
 }
 export const routeTree = rootRouteImport

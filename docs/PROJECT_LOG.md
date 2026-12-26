@@ -269,3 +269,31 @@
   - Founder confirmed full feature working ("yeah it worked").
   - **8/8 live anon probes passed:** `POST /rpc/get_song_jantas_take` -> HTTP `200` (real tags returned, zero voter IDs); `GET reviews`, `review_reactions`, `reaction_tags` -> HTTP `200`; `GET rating_tags` -> HTTP `401`; `POST reviews`, `rating_tags`, `review_reactions` -> HTTP `401`.
 - **Next step:** Commit/push `feat/gate-4-verdicts-tags-reviews`, then start **Gate 5 — Public Community** (public posts, content links, comments/replies, reports & moderation queue — zero DMs/private chat).
+
+## 2026-12-27 — GATE5-0001: Public community feed, bounded comments/replies, reports & moderation queue
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-5-public-community`
+- **Related roadmap milestone:** Gate 5 — Public community
+- **Risk:** Medium (new community/moderation tables, depth trigger, staff-only report policies)
+- **Status:** Code complete & verified locally; **pending founder applying migration `20261227000005_gate5_community_and_moderation.sql` in `cypher-dev`**
+- **Files created/modified:**
+  - Migration & types: `supabase/migrations/20261227000005_gate5_community_and_moderation.sql`, `src/lib/supabase/database.types.ts`.
+  - Community module: `src/features/community/constants.ts`, `schemas.ts`, `schemas.test.ts`, `server.ts`, `components/ReportButton.tsx`, `components/PublicCommentsThread.tsx`.
+  - Routes & integration: `src/routes/community.index.tsx`, `src/routes/community.$postId.tsx`, `src/routes/songs.$slug.tsx` (song discussion), `src/features/catalog/server.ts`, `src/features/reviews/components/SongReviewsSection.tsx` (report button), `src/routes/admin.tsx` (Moderation Queue), `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/routeTree.gen.ts`, `tests/e2e/smoke.spec.ts`.
+  - Docs: `docs/DATA_MODEL.md`, `docs/PROJECT_STATUS.md`, `docs/ROADMAP.md`, `docs/AI_HANDOFF.md`, `docs/PROJECT_LOG.md`.
+- **Verification:** `vite build` (**PASS**), `prettier` (**PASS**), `tsc --noEmit` (**0 errors**), `eslint .` (**0 errors, 0 warnings**), `vitest run` (**8 files, 33/33 PASS**). Live DB checks for migration `20261227000005` pending founder SQL execution.
+- **Next step:** Apply `20261227000005_gate5_community_and_moderation.sql` in `cypher-dev`, test `/community`, song discussion, and `/admin` Moderation Queue live, verify anon RLS probes, commit branch, then move to **Gate 6** (Creator Profiles & Public Collaboration Board).
+
+## 2026-12-27 — GATE5-0002: Verify 8/8 live Gate 5 RLS probes & add Instagram-style inline replies
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-5-public-community`
+- **Risk:** Low (UX enhancement reusing existing `PublicCommentsThread` + live read-only probes)
+- **Status:** Complete (ready to commit/push & open PR)
+- **Verified live against `cypher-dev`:**
+  - Founder confirmed posts, comments, replies, song discussion, and `/admin` Moderation Queue working live.
+  - **8/8 live `anon` RLS/RPC probes passed:** `GET posts` (`rows=2`), `post_reactions`, `comments` (`rows=2`) -> HTTP `200`; `GET reports`, `POST posts`/`comments`/`reports`, and `RPC record_staff_audit` -> HTTP `401`.
+- **UX upgrade requested by founder:**
+  - Updated `/community` (`src/routes/community.index.tsx`) and `PublicCommentsThread` (`compact` + `onTotalChange`) so clicking `Replies (N)` expands full inline comments & replies directly inside the feed card (lazy-fetched via `listCommentsFn`, live count sync), keeping `/community/$postId` as a shareable permalink (`Link ↗`).
+- **Next step:** Commit/push `feat/gate-5-public-community`, then build **Gate 6 — Creator Profiles & Public Collaboration Board** (public listings & public expressions of interest — zero DMs/private chat).

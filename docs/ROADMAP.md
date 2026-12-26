@@ -61,14 +61,14 @@
 
 ## Gate 5 — Public community
 
-- [ ] Public posts and content links.
-- [ ] Public comments and nested/limited replies.
-- [ ] Likes/reactions, follows and bookmarks if approved.
-- [ ] Public polls if approved.
-- [ ] Reports, blocks/mutes where approved and moderation queue.
-- [ ] Notifications for public activity.
+- [x] Public posts and content links (`posts`, optional song/artist links, `/community`).
+- [x] Public comments and bounded 2-level replies (`comments` + DB depth trigger; attached to posts & songs).
+- [x] Likes/reactions on posts (`post_reactions`).
+- [x] Reports and moderation queue (`reports`, `ReportButton`, `/admin` Moderation Queue, `record_staff_audit()`).
+- [x] Applied migration `20261227000005` in `cypher-dev`; verified live posts, Instagram-style inline replies, song discussion, Moderation Queue, and **8/8** anon RLS/RPC probes (27 Dec 2026).
+- [ ] Future optional slices: follows, bookmarks, public polls, notifications.
 
-**Exit gate:** Public interaction is safe and content-centred; no DMs/private inbox/chat routes or APIs exist.
+**Exit gate:** Pending live `cypher-dev` verification; strictly zero DMs/private inbox/chat routes or APIs exist.
 
 ## Gate 6 — Creator discovery and collaboration opportunities
 

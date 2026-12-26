@@ -6,6 +6,7 @@ import { getSongBySlugFn } from '@/features/catalog/server'
 import { QuickRatingWidget } from '@/features/ratings/components/QuickRatingWidget'
 import { VERDICT_BY_VALUE } from '@/features/ratings/constants'
 import type { JantasTakeSummary, RatingAggregate } from '@/features/ratings/schemas'
+import { PublicCommentsThread } from '@/features/community/components/PublicCommentsThread'
 import { SongReviewsSection } from '@/features/reviews/components/SongReviewsSection'
 
 export const Route = createFileRoute('/songs/$slug')({
@@ -344,6 +345,15 @@ function SongDetailPage() {
         songTitle={song.title}
         isAuthenticated={song.isAuthenticated}
         initialReviews={song.reviews}
+      />
+
+      <PublicCommentsThread
+        targetType="song"
+        targetId={song.id}
+        heading="Song discussion"
+        loginNextPath={`/songs/${song.slug}`}
+        isAuthenticated={song.isAuthenticated}
+        initialComments={song.comments}
       />
     </div>
   )

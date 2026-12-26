@@ -8,6 +8,7 @@ import {
   type RatingAggregate,
   type UserRatingDetail,
 } from '@/features/ratings/schemas'
+import { loadCommentsThread, type CommentThreadItem } from '@/features/community/server'
 import { fetchJantasTake } from '@/features/ratings/server'
 import { loadSongReviews, type SongReviewItem } from '@/features/reviews/server'
 import {
@@ -55,6 +56,7 @@ export interface SongDetailItem extends SongCardItem {
   jantasTake: JantasTakeSummary
   userRatingDetail: UserRatingDetail | null
   reviews: SongReviewItem[]
+  comments: CommentThreadItem[]
   userRating: number | null
   isAuthenticated: boolean
 }
@@ -353,9 +355,10 @@ export const getSongBySlugFn = createServerFn({ method: 'GET' })
         }
       }
 
-      const [jantasTake, reviews] = await Promise.all([
+      const [jantasTake, reviews, comments] = await Promise.all([
         fetchJantasTake(supabase, song.id),
         loadSongReviews(supabase, song.id, 'recent', userId),
+        loadCommentsThread(supabase, 'song', song.id, userId),
       ])
 
       const aggregate = mapAggregateRow(aggRow ?? undefined)
@@ -368,6 +371,7 @@ export const getSongBySlugFn = createServerFn({ method: 'GET' })
         jantasTake,
         userRatingDetail,
         reviews,
+        comments,
         ratingCount: aggregate.ratingCount,
         averageScore: aggregate.averageScore,
         userRating: userRatingDetail?.score ?? null,
