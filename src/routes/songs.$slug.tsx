@@ -4,7 +4,9 @@ import { MUSIC_PROVIDER_LABELS, RELEASE_TYPE_LABELS } from '@/features/catalog/c
 import { buildOfficialEmbed } from '@/features/catalog/embeds'
 import { getSongBySlugFn } from '@/features/catalog/server'
 import { QuickRatingWidget } from '@/features/ratings/components/QuickRatingWidget'
-import type { RatingAggregate } from '@/features/ratings/schemas'
+import { VERDICT_BY_VALUE } from '@/features/ratings/constants'
+import type { JantasTakeSummary, RatingAggregate } from '@/features/ratings/schemas'
+import { SongReviewsSection } from '@/features/reviews/components/SongReviewsSection'
 
 export const Route = createFileRoute('/songs/$slug')({
   loader: async ({ params }) => {
@@ -31,6 +33,7 @@ export const Route = createFileRoute('/songs/$slug')({
 function SongDetailPage() {
   const song = Route.useLoaderData()
   const [aggregate, setAggregate] = useState<RatingAggregate>(song.aggregate)
+  const [jantasTake, setJantasTake] = useState<JantasTakeSummary>(song.jantasTake)
   const [userRating, setUserRating] = useState<number | null>(song.userRating)
 
   const mainArtists = song.artists.filter((a) => a.role === 'main')
@@ -187,12 +190,73 @@ function SongDetailPage() {
         songSlug={song.slug}
         songTitle={song.title}
         isAuthenticated={song.isAuthenticated}
-        initialUserRating={userRating}
-        onAggregateUpdate={(nextAggregate, nextUserRating) => {
+        initialDetail={song.userRatingDetail}
+        onUpdate={(nextAggregate, nextDetail, nextTake) => {
           setAggregate(nextAggregate)
-          setUserRating(nextUserRating)
+          setUserRating(nextDetail?.score ?? null)
+          if (nextTake) setJantasTake(nextTake)
         }}
       />
+
+      <section
+        aria-labelledby="jantas-take-heading"
+        className="space-y-4 rounded-lg border border-border-subtle bg-surface p-5 sm:p-6"
+      >
+        <div>
+          <h2 id="jantas-take-heading" className="text-lg font-semibold text-text-primary">
+            The Janta&apos;s Take
+          </h2>
+          <p className="text-xs text-text-secondary">
+            Optional overall vibes and listener reactions — separate from the 1–10 average.
+          </p>
+        </div>
+
+        {jantasTake.verdicts.length === 0 && jantasTake.tags.length === 0 ? (
+          <p className="text-sm text-text-muted">
+            No optional reactions yet. After rating, expand &ldquo;Add quick reaction&rdquo; to
+            share how this track hit.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {jantasTake.verdicts.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {jantasTake.verdicts.map((item) => {
+                  const meta = VERDICT_BY_VALUE[item.verdict]
+                  if (!meta) return null
+                  return (
+                    <span
+                      key={item.verdict}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-canvas px-3 py-1 text-xs text-text-primary"
+                    >
+                      <span aria-hidden="true">{meta.emoji}</span>
+                      <span>{meta.label}</span>
+                      <span className="font-mono text-text-muted">({item.count})</span>
+                    </span>
+                  )
+                })}
+              </div>
+            ) : null}
+
+            {jantasTake.tags.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {jantasTake.tags.map((tag) => (
+                  <span
+                    key={tag.slug}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs ${
+                      tag.category === 'critical'
+                        ? 'border-status-warn/40 bg-canvas text-text-secondary'
+                        : 'border-accent/40 bg-accent/10 text-text-primary'
+                    }`}
+                  >
+                    <span>{tag.label}</span>
+                    <span className="font-mono text-text-muted">×{tag.count}</span>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        )}
+      </section>
 
       <section
         aria-labelledby="distribution-heading"
@@ -273,6 +337,14 @@ function SongDetailPage() {
           </p>
         )}
       </section>
+
+      <SongReviewsSection
+        songId={song.id}
+        songSlug={song.slug}
+        songTitle={song.title}
+        isAuthenticated={song.isAuthenticated}
+        initialReviews={song.reviews}
+      />
     </div>
   )
 }

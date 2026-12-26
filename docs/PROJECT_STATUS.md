@@ -1,6 +1,6 @@
 # Cypher 2.0 — Project Status
 
-> **Status:** GATE 3 + GATE 4 CORE VERTICAL SLICE LIVE & VERIFIED ON `cypher-dev`
+> **Status:** GATE 4 SLICE 2 LIVE & VERIFIED ON `cypher-dev`
 > **Last updated:** 27 December 2026
 
 ## Verified state
@@ -70,6 +70,17 @@
     - `GET` `artists`, `songs`, `song_artists`, `song_external_links`, `song_rating_aggregates` -> HTTP `200` (`rows=1` each).
     - `GET` `ratings` -> HTTP `401` (`42501` private).
     - `POST` `artists`, `songs`, `ratings`, `song_rating_aggregates` -> HTTP `401` (`42501` blocked).
+
+- [x] **Gate 4 Slice 2 coded & verified locally (27 Dec 2026, branch `feat/gate-4-verdicts-tags-reviews`):**
+  - Authored `supabase/migrations/20261227000003_gate4_verdicts_tags_reviews.sql` (`rating_verdict` enum, nullable `ratings.verdict`, 16 curated `reaction_tags`, `rating_tags` w/ max-3 DB trigger, `get_song_jantas_take()` public aggregate RPC, decoupled `reviews`, `review_reactions`).
+  - Added collapsible optional verdict + reaction-tag picker (`max 3`) in `QuickRatingWidget`, **"The Janta's Take"** aggregate section, and `SongReviewsSection` (sort `Recent` / `Helpful`, edit/delete own review, helpful toggle) on `/songs/$slug`.
+  - Passed `tsc --noEmit` (0 errors), `prettier`, `vitest run` (**7 files, 30/30 tests**), and `vite build` (client + SSR + Netlify entry point).
+
+- [x] **Gate 4 Slice 2 live verification passed on `cypher-dev` (27 Dec 2026):**
+  - Migrations `20261227000003_gate4_verdicts_tags_reviews.sql` and `20261227000004_fix_jantas_take_rpc.sql` applied.
+  - Caught & fixed `rt.slug` -> `rt.tag_slug` in `get_song_jantas_take()` and changed `upsertReviewFn` from `.upsert()` to explicit `INSERT`/`UPDATE { body }` to honor column-scoped grants.
+  - Founder confirmed verdicts, tags (max 3), **"The Janta's Take"**, written reviews, and helpful toggles all working live.
+  - **8/8 live anon probes passed:** `get_song_jantas_take` RPC, `reviews`, `review_reactions`, `reaction_tags` HTTP `200`; `GET rating_tags` and all `POST` writes HTTP `401`.
 
 ## Not yet verified or implemented
 

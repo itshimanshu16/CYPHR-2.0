@@ -240,3 +240,32 @@
   - Founder confirmed full live flow working ("Working all").
   - **10/10 live `anon` RLS probes passed:** `GET` `artists`, `songs`, `song_artists`, `song_external_links`, `song_rating_aggregates` -> HTTP `200` (`rows=1` each); `GET ratings` -> HTTP `401`; `POST artists`, `songs`, `ratings`, `song_rating_aggregates` -> HTTP `401`.
 - **Next step:** Commit/push `feat/gate-3-catalog-and-ratings`, then build **Gate 4 slice 2** (optional human-language verdicts, conversational reaction tags `P-04`/`P-05`, and optional written reviews `P-06`).
+
+## 2026-12-27 — GATE4-0001: Optional verdicts, reaction tags (max 3), "The Janta's Take", and written reviews
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-4-verdicts-tags-reviews`
+- **Related roadmap milestone:** Gate 4 — Ratings and reviews
+- **Risk:** Medium (additive migration, trigger enforcing max 3 tags, RPC exposing aggregates without voter identities, decoupled reviews)
+- **Status:** Code complete & verified locally; **pending founder running migration `20261227000003_gate4_verdicts_tags_reviews.sql` in `cypher-dev`**
+- **Files created/modified:**
+  - Migration & types: `supabase/migrations/20261227000003_gate4_verdicts_tags_reviews.sql`, `src/lib/supabase/database.types.ts`.
+  - Ratings updates: `src/features/ratings/constants.ts`, `schemas.ts`, `server.ts`, `schemas.test.ts`, `components/QuickRatingWidget.tsx`.
+  - Reviews module: `src/features/reviews/schemas.ts`, `server.ts`, `schemas.test.ts`, `components/SongReviewsSection.tsx`.
+  - Route & docs: `src/features/catalog/server.ts`, `src/routes/songs.$slug.tsx`, `docs/DATA_MODEL.md`, `docs/OPEN_DECISIONS.md`, `docs/PROJECT_STATUS.md`, `docs/ROADMAP.md`, `docs/AI_HANDOFF.md`, `docs/PROJECT_LOG.md`.
+- **Verification:** `tsc --noEmit` (0 errors), `prettier` (**PASS**), `vitest run` (**7 files, 30/30 PASS**), `vite build` (**PASS**); fixed 1 `no-useless-assignment` ESLint error in `src/features/ratings/server.ts`. Live DB tests for migration `20261227000003` pending founder applying SQL.
+- **Next step:** Apply `20261227000003_gate4_verdicts_tags_reviews.sql` in `cypher-dev`, test optional verdicts/tags/reviews on `/songs/$slug`, verify anon RLS probes, commit branch, then start **Gate 5** (Public Community feed, comments/replies, reports & moderation queue).
+
+## 2026-12-27 — GATE4-0002: Fix Janta's Take RPC & reviews column-grant write; verify 8/8 live probes
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-4-verdicts-tags-reviews`
+- **Risk:** Low (RPC column bug fix + explicit INSERT/UPDATE keeping `song_id`/`user_id`/`status` immutable)
+- **Status:** Complete (ready to commit/push & open PR)
+- **Bugs caught & fixed:**
+  - `get_song_jantas_take()` threw `HTTP 400 column rt.slug does not exist`; fixed via `supabase/migrations/20261227000004_fix_jantas_take_rpc.sql` (`rt.tag_slug as slug`).
+  - `upsertReviewFn` failed on PostgREST `.upsert()` against column-scoped `grant update (body)` on `public.reviews`; changed to explicit `SELECT` -> `UPDATE { body }` or `INSERT` (Prettier, ESLint, `tsc --noEmit` PASS).
+- **Verified live against `cypher-dev`:**
+  - Founder confirmed full feature working ("yeah it worked").
+  - **8/8 live anon probes passed:** `POST /rpc/get_song_jantas_take` -> HTTP `200` (real tags returned, zero voter IDs); `GET reviews`, `review_reactions`, `reaction_tags` -> HTTP `200`; `GET rating_tags` -> HTTP `401`; `POST reviews`, `rating_tags`, `review_reactions` -> HTTP `401`.
+- **Next step:** Commit/push `feat/gate-4-verdicts-tags-reviews`, then start **Gate 5 — Public Community** (public posts, content links, comments/replies, reports & moderation queue — zero DMs/private chat).

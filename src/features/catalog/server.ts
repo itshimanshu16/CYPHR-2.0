@@ -2,7 +2,14 @@ import { createServerFn } from '@tanstack/react-start'
 import { isSupabaseConfigured, publicEnv } from '@/lib/env'
 import type { ContentStatus, MusicProvider, ReleaseType } from '@/lib/supabase/database.types'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
-import { emptyRatingAggregate, type RatingAggregate } from '@/features/ratings/schemas'
+import {
+  emptyRatingAggregate,
+  type JantasTakeSummary,
+  type RatingAggregate,
+  type UserRatingDetail,
+} from '@/features/ratings/schemas'
+import { fetchJantasTake } from '@/features/ratings/server'
+import { loadSongReviews, type SongReviewItem } from '@/features/reviews/server'
 import {
   createArtistSchema,
   createSongSchema,
@@ -45,6 +52,9 @@ export interface SongDetailItem extends SongCardItem {
   lyricistCredits: string | null
   links: SongExternalLinkItem[]
   aggregate: RatingAggregate
+  jantasTake: JantasTakeSummary
+  userRatingDetail: UserRatingDetail | null
+  reviews: SongReviewItem[]
   userRating: number | null
   isAuthenticated: boolean
 }
@@ -320,17 +330,33 @@ export const getSongBySlugFn = createServerFn({ method: 'GET' })
       const base = hydrated[0]
       if (!base) return null
 
-      let userRating: number | null = null
+      let userRatingDetail: UserRatingDetail | null = null
       const userId = userData.user?.id ?? null
       if (userId) {
         const { data: myRating } = await supabase
           .from('ratings')
-          .select('score')
+          .select('id, score, verdict')
           .eq('song_id', song.id)
           .eq('user_id', userId)
           .maybeSingle()
-        userRating = myRating?.score ?? null
+
+        if (myRating) {
+          const { data: myTags } = await supabase
+            .from('rating_tags')
+            .select('tag_slug')
+            .eq('rating_id', myRating.id)
+          userRatingDetail = {
+            score: myRating.score,
+            verdict: myRating.verdict ?? null,
+            tagSlugs: (myTags ?? []).map((t) => t.tag_slug),
+          }
+        }
       }
+
+      const [jantasTake, reviews] = await Promise.all([
+        fetchJantasTake(supabase, song.id),
+        loadSongReviews(supabase, song.id, 'recent', userId),
+      ])
 
       const aggregate = mapAggregateRow(aggRow ?? undefined)
       return {
@@ -339,9 +365,12 @@ export const getSongBySlugFn = createServerFn({ method: 'GET' })
         lyricistCredits: song.lyricist_credits,
         links: (links ?? []).map((l) => ({ provider: l.provider, url: l.url })),
         aggregate,
+        jantasTake,
+        userRatingDetail,
+        reviews,
         ratingCount: aggregate.ratingCount,
         averageScore: aggregate.averageScore,
-        userRating,
+        userRating: userRatingDetail?.score ?? null,
         isAuthenticated: Boolean(userId),
       }
     } catch {

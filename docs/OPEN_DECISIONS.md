@@ -27,8 +27,8 @@
 | P-01 | Can guests browse? | Yes, public catalogue pages are readable | **Confirmed (26 Dec 2026)** |
 | P-02 | Must login be required to rate? | Yes, to enforce one rating/account/song | **Confirmed (26 Dec 2026)** |
 | P-03 | Can users edit their rating? | Yes; latest valid rating is counted | **Confirmed (27 Dec 2026)** |
-| P-04 | Are reactions/verdicts optional? | Yes | Rating UI |
-| P-05 | Initial reaction tag list and selection cap? | Small curated set; up to 3 optional tags is a candidate | Rating UI |
+| P-04 | Are reactions/verdicts optional? | Yes | **Confirmed (27 Dec 2026)** |
+| P-05 | Initial reaction tag list and selection cap? | 16 curated listener reactions; max 3 per rating | **Implemented (27 Dec 2026; editable anytime)** |
 | P-06 | Does a review require a rating? | No; keep review and quick rating separate | **Confirmed (27 Dec 2026)** |
 | P-07 | Album/project rating rules? | Separate album rating; do not silently average track ratings | **Confirmed (27 Dec 2026)** |
 | P-08 | Public community features at launch? | Posts, comments/replies, likes; polls/follows/bookmarks may be staged | Community module |

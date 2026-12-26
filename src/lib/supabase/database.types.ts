@@ -6,6 +6,8 @@ export type ReleaseType =
   'single' | 'album_track' | 'ep_track' | 'mixtape_track' | 'freestyle' | 'cypher' | 'diss_track'
 export type SongArtistRole = 'main' | 'featured'
 export type MusicProvider = 'spotify' | 'youtube' | 'apple_music' | 'soundcloud'
+export type RatingVerdict =
+  'banger' | 'on_repeat' | 'hits_different' | 'solid_track' | 'not_my_vibe' | 'didnt_hit'
 
 /**
  * Hand-maintained types matching supabase/migrations/20261226* and 20261227*.
@@ -220,6 +222,7 @@ export interface Database {
           song_id: string
           user_id: string
           score: number
+          verdict: RatingVerdict | null
           created_at: string
           updated_at: string
         }
@@ -228,13 +231,92 @@ export interface Database {
           song_id: string
           user_id: string
           score: number
+          verdict?: RatingVerdict | null
           created_at?: string
           updated_at?: string
         }
         Update: {
           score?: number
+          verdict?: RatingVerdict | null
           updated_at?: string
         }
+        Relationships: []
+      }
+      reaction_tags: {
+        Row: {
+          slug: string
+          label: string
+          category: 'lyrics' | 'flow' | 'beat' | 'hook' | 'vibe' | 'critical'
+          sort_order: number
+          is_active: boolean
+        }
+        Insert: {
+          slug: string
+          label: string
+          category: 'lyrics' | 'flow' | 'beat' | 'hook' | 'vibe' | 'critical'
+          sort_order?: number
+          is_active?: boolean
+        }
+        Update: {
+          label?: string
+          category?: 'lyrics' | 'flow' | 'beat' | 'hook' | 'vibe' | 'critical'
+          sort_order?: number
+          is_active?: boolean
+        }
+        Relationships: []
+      }
+      rating_tags: {
+        Row: {
+          rating_id: string
+          tag_slug: string
+          created_at: string
+        }
+        Insert: {
+          rating_id: string
+          tag_slug: string
+          created_at?: string
+        }
+        Update: never
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          id: string
+          song_id: string
+          user_id: string
+          body: string
+          status: ContentStatus
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          song_id: string
+          user_id: string
+          body: string
+          status?: ContentStatus
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          status?: ContentStatus
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      review_reactions: {
+        Row: {
+          review_id: string
+          user_id: string
+          created_at: string
+        }
+        Insert: {
+          review_id: string
+          user_id: string
+          created_at?: string
+        }
+        Update: never
         Relationships: []
       }
       song_rating_aggregates: {
@@ -310,6 +392,12 @@ export interface Database {
         }
         Returns: undefined
       }
+      get_song_jantas_take: {
+        Args: {
+          _song_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: AppRole
@@ -317,6 +405,7 @@ export interface Database {
       release_type: ReleaseType
       song_artist_role: SongArtistRole
       music_provider: MusicProvider
+      rating_verdict: RatingVerdict
     }
     CompositeTypes: Record<string, never>
   }

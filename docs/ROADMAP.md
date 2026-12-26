@@ -52,8 +52,9 @@
 - [x] One active rating per signed-in account per song (`UNIQUE (user_id, song_id)` + `CHECK (score BETWEEN 1 AND 10)`).
 - [x] Edit/remove rating & atomic PostgreSQL trigger aggregate (`song_rating_aggregates` — zero client writes).
 - [x] Rating distribution (1–10 bars) and public aggregate display on `/songs/$slug`.
-- [ ] Optional human-language verdicts and conversational reaction tags (`P-04`, `P-05`).
-- [ ] Optional written reviews (separate from quick rating, `P-06`).
+- [x] Optional human-language verdicts and conversational reaction tags (`P-04`, `P-05`; max 3 enforced in Zod + DB trigger; collapsible by default).
+- [x] Optional written reviews & helpful reactions (separate from quick rating, `P-06`).
+- [x] Applied migrations `20261227000003` & `20261227000004` in `cypher-dev`; verified live verdicts, tags (max 3), "The Janta's Take", written reviews, helpful toggles, and **8/8** anon RLS/RPC probes (27 Dec 2026).
 - [ ] Suspicious activity controls, ranking integrity thresholds, and concurrent live tests.
 
 **Exit gate:** Pending live `cypher-dev` rating persistence/edit/reconciliation tests and optional verdict/tag/review slices.
