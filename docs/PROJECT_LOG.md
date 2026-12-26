@@ -196,3 +196,47 @@
   - Founder granted `admin` role in `public.user_roles` via SQL Editor and confirmed `/account` reflects it live.
 - **Note:** Background Windows `vite dev` smoke test hit a transient V8 Zone OOM alongside leftover port `5173` process; founder ran `npm run dev` cleanly in their terminal.
 - **Next step:** Commit and push `feat/gate-2-backend-foundation`, then start **Gate 3 + Gate 4 core vertical slice** (Admin Artist/Song management -> Public Song Page with official embed/link -> Signed-in quick 1–10 rating with DB uniqueness + atomic aggregate).
+
+## 2026-12-27 — GATE3-0001: First vertical slice (Catalogue, Official Embeds, Admin, Quick 1–10 Rating)
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-3-catalog-and-ratings`
+- **Related roadmap milestones:** Gate 3 (Admin & Music Catalogue) + Gate 4 core (Quick 1–10 Rating)
+- **Risk:** Medium (new tables, RLS, admin mutations, transactional aggregate trigger)
+- **Status:** Code complete & verified locally; **pending founder applying migration `20261227000001_gate3_catalog_and_ratings.sql` in `cypher-dev`**
+- **Files created/modified:**
+  - Migration & types: `supabase/migrations/20261227000001_gate3_catalog_and_ratings.sql`, `src/lib/supabase/database.types.ts`.
+  - Catalogue module: `src/features/catalog/constants.ts`, `embeds.ts`, `schemas.ts`, `server.ts`.
+  - Ratings module: `src/features/ratings/schemas.ts`, `server.ts`, `components/QuickRatingWidget.tsx`.
+  - Routes: `src/routes/songs.index.tsx`, `src/routes/songs.$slug.tsx`, `src/routes/artists.index.tsx`, `src/routes/artists.$slug.tsx`, `src/routes/admin.tsx`, updated `src/routes/__root.tsx`, `src/routes/index.tsx`, `src/routeTree.gen.ts`.
+  - Tests: `src/features/catalog/embeds.test.ts`, `src/features/catalog/schemas.test.ts`, `src/features/ratings/schemas.test.ts`, updated `tests/e2e/smoke.spec.ts`.
+  - Docs: `docs/DATA_MODEL.md`, `docs/OPEN_DECISIONS.md`, `docs/PROJECT_STATUS.md`, `docs/ROADMAP.md`, `docs/AI_HANDOFF.md`, `docs/PROJECT_LOG.md`.
+- **Key security & integrity invariants:**
+  - Official Spotify/YouTube embeds only (`isAllowedMusicUrl` / `buildOfficialEmbed`); rejects spoofed hosts, `http://`, `javascript:`.
+  - `/admin` verifies `admin`/`super_admin` server-side AND PostgreSQL RLS enforces writes; admin mutations log to `audit_logs` via `record_admin_audit` RPC.
+  - `ratings` enforces `CHECK (score BETWEEN 1 AND 10)` and `UNIQUE (user_id, song_id)`.
+  - `song_rating_aggregates` has **zero client write policies** and recomputes atomically from raw `ratings` via `refresh_song_rating_aggregate()` (`FOR UPDATE` row lock).
+- **Tests and verification:**
+  - `npm run typecheck` (`tsc --noEmit`): **PASS** (0 errors; fixed optional `page` search param typing in `songs.index.tsx`).
+  - `npm run lint` (`eslint .`): **PASS** (0 errors, 0 warnings).
+  - `npm run format:check`: **PASS**.
+  - `npm run test` (`vitest run`): **PASS** (6 files, 25/25 tests).
+  - `npm run build` (`vite build`): **PASS** (client 1.69s, SSR 1.36s, Netlify SSR entry point generated).
+  - `npm run test:e2e` (against `http://localhost:5174`): **PASS** (4/4 desktop Chrome + mobile `Pixel 7`; verified `/`, `/songs`, `/artists`, `/health` reachable, `/admin` guest redirect to `/login`, 0 DM/inbox/chat/battle links, custom 404, 0 console errors, 0 HTTP >=400 responses).
+  - Live end-to-end DB tests (creating real artist/song, submitting/editing 1–10 ratings): **NOT RUN** (pending founder running migration `20261227000001_gate3_catalog_and_ratings.sql` in `cypher-dev`).
+- **Next step:** Founder applies `20261227000001_gate3_catalog_and_ratings.sql` in `cypher-dev`, creates 1 artist + 1 song in `/admin`, rates it 1–10 on `/songs/$slug`, refreshes to confirm persistence & aggregate, then we move to optional verdicts/human reaction tags/reviews!
+
+## 2026-12-27 — GATE3-0002: Fix anon SELECT RLS policy, verify live vertical slice (10/10 probes)
+
+- **AI tool/model:** Antigravity
+- **Branch:** `feat/gate-3-catalog-and-ratings`
+- **Risk:** Medium (RLS policy split; zero weakening of `has_role()` privilege)
+- **Status:** Complete (ready to commit/push & open PR)
+- **Bug caught & fixed:**
+  - Initial live `anon` probe caught `HTTP 401 permission denied for function has_role` on `artists`/`songs` because shared `to anon, authenticated` `SELECT` policies evaluated `public.has_role(...)` while `EXECUTE` is revoked from `anon`.
+  - Authored `supabase/migrations/20261227000002_fix_anon_select_policies.sql` splitting `anon` published-only reads from `authenticated` admin-aware reads.
+  - Added clear UX hint in `src/routes/admin.tsx` explaining that creating an artist unlocks `Create & publish song` (`prettier --check` + `tsc --noEmit` PASS).
+- **Verified live against `cypher-dev`:**
+  - Founder confirmed full live flow working ("Working all").
+  - **10/10 live `anon` RLS probes passed:** `GET` `artists`, `songs`, `song_artists`, `song_external_links`, `song_rating_aggregates` -> HTTP `200` (`rows=1` each); `GET ratings` -> HTTP `401`; `POST artists`, `songs`, `ratings`, `song_rating_aggregates` -> HTTP `401`.
+- **Next step:** Commit/push `feat/gate-3-catalog-and-ratings`, then build **Gate 4 slice 2** (optional human-language verdicts, conversational reaction tags `P-04`/`P-05`, and optional written reviews `P-06`).

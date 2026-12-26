@@ -1,9 +1,14 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type AppRole = 'user' | 'moderator' | 'admin' | 'super_admin'
+export type ContentStatus = 'draft' | 'published' | 'hidden'
+export type ReleaseType =
+  'single' | 'album_track' | 'ep_track' | 'mixtape_track' | 'freestyle' | 'cypher' | 'diss_track'
+export type SongArtistRole = 'main' | 'featured'
+export type MusicProvider = 'spotify' | 'youtube' | 'apple_music' | 'soundcloud'
 
 /**
- * Hand-maintained types matching supabase/migrations/20261226000001_gate2_identity_roles_rls.sql.
+ * Hand-maintained types matching supabase/migrations/20261226* and 20261227*.
  * Regenerate via Supabase CLI once local/CI type generation is added.
  */
 export interface Database {
@@ -82,6 +87,209 @@ export interface Database {
         Update: never
         Relationships: []
       }
+      artists: {
+        Row: {
+          id: string
+          slug: string
+          name: string
+          bio: string | null
+          city: string | null
+          country: string | null
+          languages: string[]
+          image_url: string | null
+          status: ContentStatus
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          slug: string
+          name: string
+          bio?: string | null
+          city?: string | null
+          country?: string | null
+          languages?: string[]
+          image_url?: string | null
+          status?: ContentStatus
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          slug?: string
+          name?: string
+          bio?: string | null
+          city?: string | null
+          country?: string | null
+          languages?: string[]
+          image_url?: string | null
+          status?: ContentStatus
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      songs: {
+        Row: {
+          id: string
+          slug: string
+          title: string
+          release_date: string | null
+          release_type: ReleaseType
+          language: string
+          producer_credits: string | null
+          lyricist_credits: string | null
+          cover_url: string | null
+          status: ContentStatus
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          slug: string
+          title: string
+          release_date?: string | null
+          release_type?: ReleaseType
+          language: string
+          producer_credits?: string | null
+          lyricist_credits?: string | null
+          cover_url?: string | null
+          status?: ContentStatus
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          slug?: string
+          title?: string
+          release_date?: string | null
+          release_type?: ReleaseType
+          language?: string
+          producer_credits?: string | null
+          lyricist_credits?: string | null
+          cover_url?: string | null
+          status?: ContentStatus
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      song_artists: {
+        Row: {
+          song_id: string
+          artist_id: string
+          role: SongArtistRole
+          position: number
+        }
+        Insert: {
+          song_id: string
+          artist_id: string
+          role?: SongArtistRole
+          position?: number
+        }
+        Update: {
+          role?: SongArtistRole
+          position?: number
+        }
+        Relationships: []
+      }
+      song_external_links: {
+        Row: {
+          id: string
+          song_id: string
+          provider: MusicProvider
+          url: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          song_id: string
+          provider: MusicProvider
+          url: string
+          created_at?: string
+        }
+        Update: {
+          provider?: MusicProvider
+          url?: string
+        }
+        Relationships: []
+      }
+      ratings: {
+        Row: {
+          id: string
+          song_id: string
+          user_id: string
+          score: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          song_id: string
+          user_id: string
+          score: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          score?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      song_rating_aggregates: {
+        Row: {
+          song_id: string
+          rating_count: number
+          rating_sum: number
+          average_score: number | null
+          dist_1: number
+          dist_2: number
+          dist_3: number
+          dist_4: number
+          dist_5: number
+          dist_6: number
+          dist_7: number
+          dist_8: number
+          dist_9: number
+          dist_10: number
+          updated_at: string
+        }
+        Insert: {
+          song_id: string
+          rating_count?: number
+          rating_sum?: number
+          average_score?: number | null
+          dist_1?: number
+          dist_2?: number
+          dist_3?: number
+          dist_4?: number
+          dist_5?: number
+          dist_6?: number
+          dist_7?: number
+          dist_8?: number
+          dist_9?: number
+          dist_10?: number
+          updated_at?: string
+        }
+        Update: {
+          rating_count?: number
+          rating_sum?: number
+          average_score?: number | null
+          dist_1?: number
+          dist_2?: number
+          dist_3?: number
+          dist_4?: number
+          dist_5?: number
+          dist_6?: number
+          dist_7?: number
+          dist_8?: number
+          dist_9?: number
+          dist_10?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: Record<string, never>
     Functions: {
@@ -92,9 +300,23 @@ export interface Database {
         }
         Returns: boolean
       }
+      record_admin_audit: {
+        Args: {
+          _action: string
+          _target_type: string
+          _target_id?: string | null
+          _reason?: string | null
+          _metadata?: Json
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: AppRole
+      content_status: ContentStatus
+      release_type: ReleaseType
+      song_artist_role: SongArtistRole
+      music_provider: MusicProvider
     }
     CompositeTypes: Record<string, never>
   }

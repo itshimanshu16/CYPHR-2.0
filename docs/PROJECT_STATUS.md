@@ -1,6 +1,6 @@
 # Cypher 2.0 — Project Status
 
-> **Status:** GATE 2 LIVE ON `cypher-dev` — ANON RLS & AUTH ACCOUNT PAGE VERIFIED
+> **Status:** GATE 3 + GATE 4 CORE VERTICAL SLICE LIVE & VERIFIED ON `cypher-dev`
 > **Last updated:** 27 December 2026
 
 ## Verified state
@@ -56,10 +56,26 @@
   - Founder granted `admin` via explicit `cypher-dev` SQL Editor insert and confirmed `/account` displays server-managed `admin` role.
   - Fixed `@netlify/edge-functions-dev` `--allow-scripts` crash in `npm run dev` by setting `dev: { edgeFunctions: { enabled: false } }` in `vite.config.ts` (standard Netlify Functions production deploy unaffected); founder verified `npm run dev` boots cleanly.
 
+- [x] **Gate 3 + Gate 4 core vertical slice implemented & verified locally (27 Dec 2026, branch `feat/gate-3-catalog-and-ratings`):**
+  - Authored `supabase/migrations/20261227000001_gate3_catalog_and_ratings.sql` (`artists`, `songs` w/ FTS `search_vector` + GIN index, `song_artists`, `song_external_links`, `ratings` w/ `1..10` CHECK & `UNIQUE (user_id, song_id)`, `song_rating_aggregates` atomic trigger, `record_admin_audit` RPC).
+  - Built `/songs`, `/songs/$slug` (allowlisted Spotify/YouTube embeds, rating distribution bars, `QuickRatingWidget`), `/artists`, `/artists/$slug`, and server-protected `/admin`.
+  - Passed `tsc --noEmit`, `eslint .` (0 errors/0 warnings), `prettier --check .`, `vitest run` (6 files, 25/25 tests), and `vite build` (client + SSR + Netlify entry point).
+
+- [x] **Gate 3 + Gate 4 core vertical slice verified live on `cypher-dev` (27 Dec 2026):**
+  - Migrations `20261227000001_gate3_catalog_and_ratings.sql` and `20261227000002_fix_anon_select_policies.sql` applied cleanly.
+  - Caught & fixed a critical guest-read RLS bug: split `anon` published-only `SELECT` policies away from `authenticated` `has_role()` policies so unauthenticated visitors never trigger `permission denied for function has_role`.
+  - Added visible helper note under disabled `Create & publish song` button in `/admin`.
+  - Founder confirmed full end-to-end journey working live (create artist -> create song -> official embed -> quick 1–10 rating -> aggregate update).
+  - All **10/10 live anon RLS probes passed** against `cypher-dev`:
+    - `GET` `artists`, `songs`, `song_artists`, `song_external_links`, `song_rating_aggregates` -> HTTP `200` (`rows=1` each).
+    - `GET` `ratings` -> HTTP `401` (`42501` private).
+    - `POST` `artists`, `songs`, `ratings`, `song_rating_aggregates` -> HTTP `401` (`42501` blocked).
+
 ## Not yet verified or implemented
 
-- [ ] Run authenticated second-user negative RLS check (User B cannot edit User A's profile or self-insert `user_roles`).
+- [ ] Run authenticated second-user negative RLS check (User B cannot edit User A's profile/rating or self-insert `user_roles`).
 - [ ] Confirm Google OAuth callback redirect works end-to-end.
+- [ ] Optional human-language verdicts, conversational reaction tags (`P-04`/`P-05`), and optional written reviews (`P-06`).
 - [ ] Review/rotate any live credentials if the old Firebase/Sentry project is still active (external account check).
 - [ ] Separate production Supabase project (`cypher-production`) created before public launch.
 - [ ] Separate Supabase production project provisioned (pre-launch — not started).

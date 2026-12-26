@@ -37,26 +37,26 @@
 
 ## Gate 3 — Admin and music catalogue
 
-- [ ] Admin catalogue management.
-- [ ] Artist records and credits.
-- [ ] Song, album and project records.
-- [ ] Provider links/approved embeds.
-- [ ] Search, filters and pagination.
-- [ ] Duplicate detection and catalogue moderation.
+- [x] Admin catalogue management (`/admin`, server-verified `admin` role + RLS + audit log RPC).
+- [x] Artist records and main/featured credits (`artists`, `song_artists`, `/artists`, `/artists/$slug`).
+- [x] Song records and discovery catalogue (`songs`, `/songs`, `/songs/$slug`).
+- [x] Provider links & allowlisted official Spotify/YouTube embeds (`embeds.ts`).
+- [x] PostgreSQL FTS search, language filters and pagination.
+- [x] Applied migrations `20261227000001` & `20261227000002` in `cypher-dev`; verified live Admin -> Public journey and **10/10** anon RLS probes (27 Dec 2026).
 
-**Exit gate:** Admin can create/edit/publish catalogue records; public routes display accurate records; validation and permission tests pass.
+**Exit gate:** **Core slice passed** (albums/projects, duplicate detection, and edit UI remain future Gate 3 extensions).
 
 ## Gate 4 — Ratings and reviews
 
-- [ ] Quick 1–10 overall rating.
-- [ ] One active rating per signed-in account per song, after the sign-in rule is approved.
-- [ ] Edit rating policy and aggregate calculation.
-- [ ] Optional human-language verdicts and reaction tags.
-- [ ] Optional written reviews.
-- [ ] Rating distribution and public aggregate display.
-- [ ] Suspicious activity controls and ranking integrity.
+- [x] Quick 1–10 overall rating UI (`QuickRatingWidget`) — numeric score alone submits immediately.
+- [x] One active rating per signed-in account per song (`UNIQUE (user_id, song_id)` + `CHECK (score BETWEEN 1 AND 10)`).
+- [x] Edit/remove rating & atomic PostgreSQL trigger aggregate (`song_rating_aggregates` — zero client writes).
+- [x] Rating distribution (1–10 bars) and public aggregate display on `/songs/$slug`.
+- [ ] Optional human-language verdicts and conversational reaction tags (`P-04`, `P-05`).
+- [ ] Optional written reviews (separate from quick rating, `P-06`).
+- [ ] Suspicious activity controls, ranking integrity thresholds, and concurrent live tests.
 
-**Exit gate:** A casual listener understands and completes the quick rating without selecting tags or writing text; duplicate/edit/concurrent rating tests pass; aggregates reconcile with raw ratings.
+**Exit gate:** Pending live `cypher-dev` rating persistence/edit/reconciliation tests and optional verdict/tag/review slices.
 
 ## Gate 5 — Public community
 

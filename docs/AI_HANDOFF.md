@@ -42,15 +42,14 @@ Cypher 2.0 is a DHH music discovery, audience rating/review and public community
 
 ## Current task / next step
 
-Commit and push `feat/gate-2-backend-foundation`, then start **Gate 3 + Gate 4 core vertical slice**:
-- Versioned SQL migration for `artists`, `songs`, `song_artists`, `song_external_links`, `ratings` (1–10 CHECK, `UNIQUE (user_id, song_id)`), and `song_rating_aggregates` (transactional DB trigger — never client-writable!).
-- Protected `/admin` route (server-checked `admin` role + RLS) to create artists & songs.
-- Public `/artists`, `/artists/$slug`, `/songs`, `/songs/$slug` with allowlisted Spotify/YouTube embeds.
-- Quick 1–10 rating widget on `/songs/$slug` (numeric score alone submits immediately; verdicts/tags/reviews optional later).
+**Gate 3 + Gate 4 core vertical slice is LIVE & VERIFIED on `cypher-dev` (branch `feat/gate-3-catalog-and-ratings`).**
 
-Pending later checks: authenticated second-user RLS negative test, Google OAuth end-to-end callback test, and adding `cypher-dev` env vars + `VITE_APP_ENV=preview` to Netlify when next deploying preview.
+- Migrations `20261227000001` & `20261227000002` applied; **10/10 live `anon` RLS probes passed** (`artists`/`songs`/`song_artists`/`song_external_links`/`song_rating_aggregates` HTTP `200` `rows=1`; `GET ratings` and all `POST` writes HTTP `401`).
+- Founder confirmed full live journey working end-to-end (artist -> song -> official embed -> quick 1–10 rating -> atomic aggregate).
+
+Next slice: **Gate 4 slice 2** — optional human-language verdicts, conversational reaction tags (`P-04`/`P-05`, optional cap e.g. max 3), and optional written reviews (`P-06`, completely decoupled from quick rating).
 
 ## Last verification
 
-- `cypher-dev` live probes & founder checks (27 Dec 2026): **PASS** (`admin` role visible on `/account`, storage buckets verified, anon RLS blocked, `npm run dev` fix verified, `tsc --noEmit` & `vite build` passed).
-- `npm run check` (12/12 Vitest) & `npm run test:e2e` (4/4 desktop + mobile Chrome): **PASS** (`GATE2-0001`).
+- Live `cypher-dev` RLS probes (27 Dec 2026): **10/10 PASS**.
+- Previous `npm run check` (`tsc`, `eslint`, `prettier`, **25/25 Vitest**, `vite build`) & `playwright test` (**4/4 PASS** against `http://localhost:5174`).

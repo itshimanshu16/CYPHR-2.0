@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('Application smoke tests', () => {
-  test('renders overview, checks /health and /login, and has no console errors', async ({
+  test('renders overview, /songs, /artists, /health, /login, and protects /admin', async ({
     page,
   }) => {
     const consoleErrors: string[] = []
@@ -25,15 +25,24 @@ test.describe('Application smoke tests', () => {
     ).toBeVisible()
 
     // Ensure excluded private messaging navigation is not present
-    await expect(page.getByRole('link', { name: /messages|inbox|chat/i })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /messages|inbox|chat|battles/i })).toHaveCount(0)
+
+    await page.getByRole('link', { name: 'Songs', exact: true }).click()
+    await expect(page).toHaveURL(/\/songs/)
+    await expect(page.getByRole('heading', { name: 'Discover Songs' })).toBeVisible()
+
+    await page.getByRole('link', { name: 'Artists', exact: true }).click()
+    await expect(page).toHaveURL(/\/artists/)
+    await expect(page.getByRole('heading', { name: 'DHH Artist Directory' })).toBeVisible()
 
     await page.getByRole('link', { name: 'Status', exact: true }).click()
     await expect(page).toHaveURL(/\/health$/)
     await expect(page.getByRole('heading', { name: 'System Status' })).toBeVisible()
     await expect(page.getByText(/^(not configured|reachable)$/)).toBeVisible()
 
-    await page.getByRole('link', { name: 'Sign in', exact: true }).click()
-    await expect(page).toHaveURL(/\/login$/)
+    // Guests attempting to open /admin must redirect to /login
+    await page.goto('/admin')
+    await expect(page).toHaveURL(/\/login/)
     await expect(
       page.getByRole('heading', { name: /^(Sign in|Authentication not configured)$/ }),
     ).toBeVisible()

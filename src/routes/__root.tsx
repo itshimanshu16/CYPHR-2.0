@@ -17,6 +17,7 @@ export const Route = createRootRoute({
     return {
       isAuthenticated: Boolean(auth.user),
       isAuthConfigured: auth.isConfigured,
+      isAdmin: auth.roles.includes('admin') || auth.roles.includes('super_admin'),
     }
   },
   head: () => ({
@@ -41,7 +42,7 @@ export const Route = createRootRoute({
 })
 
 function RootLayout() {
-  const { isAuthenticated, isAuthConfigured } = Route.useLoaderData()
+  const { isAuthenticated, isAuthConfigured, isAdmin } = Route.useLoaderData()
 
   return (
     <RootDocument>
@@ -64,15 +65,28 @@ function RootLayout() {
 
             <nav
               aria-label="Primary navigation"
-              className="flex shrink-0 items-center gap-2 text-sm sm:gap-4"
+              className="flex flex-wrap items-center gap-2 text-sm sm:gap-4"
             >
               <Link
-                to="/"
-                activeOptions={{ exact: true }}
+                to="/songs"
                 className="whitespace-nowrap rounded-sm px-1.5 py-1 text-text-secondary transition-colors hover:text-text-primary sm:px-2 [&.active]:text-text-primary [&.active]:underline [&.active]:decoration-accent [&.active]:underline-offset-4"
               >
-                Overview
+                Songs
               </Link>
+              <Link
+                to="/artists"
+                className="whitespace-nowrap rounded-sm px-1.5 py-1 text-text-secondary transition-colors hover:text-text-primary sm:px-2 [&.active]:text-text-primary [&.active]:underline [&.active]:decoration-accent [&.active]:underline-offset-4"
+              >
+                Artists
+              </Link>
+              {isAdmin ? (
+                <Link
+                  to="/admin"
+                  className="whitespace-nowrap rounded-sm px-1.5 py-1 text-accent transition-colors hover:text-accent-hover sm:px-2 [&.active]:underline [&.active]:underline-offset-4"
+                >
+                  Admin
+                </Link>
+              ) : null}
               <Link
                 to="/health"
                 className="whitespace-nowrap rounded-sm px-1.5 py-1 text-text-secondary transition-colors hover:text-text-primary sm:px-2 [&.active]:text-text-primary [&.active]:underline [&.active]:decoration-accent [&.active]:underline-offset-4"
@@ -112,8 +126,8 @@ function RootLayout() {
         <footer className="border-t border-border-subtle bg-surface">
           <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-6 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p>
-              {publicEnv.VITE_APP_NAME} — Gate 2 backend foundation. Public, content-centred Desi
-              Hip Hop community.
+              {publicEnv.VITE_APP_NAME} — Public, content-centred Desi Hip Hop discovery &amp;
+              ratings.
             </p>
             <p className="font-mono uppercase tracking-wider">Env: {publicEnv.VITE_APP_ENV}</p>
           </div>

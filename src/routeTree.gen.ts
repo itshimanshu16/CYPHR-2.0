@@ -11,9 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ArtistsIndexRouteImport } from './routes/artists.index'
+import { Route as ArtistsSlugRouteImport } from './routes/artists.$slug'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as SongsIndexRouteImport } from './routes/songs.index'
+import { Route as SongsSlugRouteImport } from './routes/songs.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HealthRoute = HealthRouteImport.update({
@@ -35,48 +45,119 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArtistsIndexRoute = ArtistsIndexRouteImport.update({
+  id: '/artists/',
+  path: '/artists/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtistsSlugRoute = ArtistsSlugRouteImport.update({
+  id: '/artists/$slug',
+  path: '/artists/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SongsIndexRoute = SongsIndexRouteImport.update({
+  id: '/songs/',
+  path: '/songs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SongsSlugRoute = SongsSlugRouteImport.update({
+  id: '/songs/$slug',
+  path: '/songs/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
+  '/artists/$slug': typeof ArtistsSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/songs/$slug': typeof SongsSlugRoute
+  '/artists/': typeof ArtistsIndexRoute
+  '/songs/': typeof SongsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
+  '/artists/$slug': typeof ArtistsSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/songs/$slug': typeof SongsSlugRoute
+  '/artists': typeof ArtistsIndexRoute
+  '/songs': typeof SongsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/health': typeof HealthRoute
   '/login': typeof LoginRoute
+  '/artists/$slug': typeof ArtistsSlugRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/songs/$slug': typeof SongsSlugRoute
+  '/artists/': typeof ArtistsIndexRoute
+  '/songs/': typeof SongsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/account' | '/health' | '/login' | '/auth/callback'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/admin'
+    | '/health'
+    | '/login'
+    | '/artists/$slug'
+    | '/auth/callback'
+    | '/songs/$slug'
+    | '/artists/'
+    | '/songs/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/account' | '/health' | '/login' | '/auth/callback'
-  id: '__root__' | '/' | '/account' | '/health' | '/login' | '/auth/callback'
+  to:
+    | '/'
+    | '/account'
+    | '/admin'
+    | '/health'
+    | '/login'
+    | '/artists/$slug'
+    | '/auth/callback'
+    | '/songs/$slug'
+    | '/artists'
+    | '/songs'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/admin'
+    | '/health'
+    | '/login'
+    | '/artists/$slug'
+    | '/auth/callback'
+    | '/songs/$slug'
+    | '/artists/'
+    | '/songs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  AdminRoute: typeof AdminRoute
   HealthRoute: typeof HealthRoute
   LoginRoute: typeof LoginRoute
+  ArtistsSlugRoute: typeof ArtistsSlugRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  SongsSlugRoute: typeof SongsSlugRoute
+  ArtistsIndexRoute: typeof ArtistsIndexRoute
+  SongsIndexRoute: typeof SongsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -95,6 +176,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/health': {
       id: '/health'
       path: '/health'
@@ -109,11 +197,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/artists/': {
+      id: '/artists/'
+      path: '/artists'
+      fullPath: '/artists/'
+      preLoaderRoute: typeof ArtistsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artists/$slug': {
+      id: '/artists/$slug'
+      path: '/artists/$slug'
+      fullPath: '/artists/$slug'
+      preLoaderRoute: typeof ArtistsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/songs/': {
+      id: '/songs/'
+      path: '/songs'
+      fullPath: '/songs/'
+      preLoaderRoute: typeof SongsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/songs/$slug': {
+      id: '/songs/$slug'
+      path: '/songs/$slug'
+      fullPath: '/songs/$slug'
+      preLoaderRoute: typeof SongsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -122,9 +238,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  AdminRoute: AdminRoute,
   HealthRoute: HealthRoute,
   LoginRoute: LoginRoute,
+  ArtistsSlugRoute: ArtistsSlugRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  SongsSlugRoute: SongsSlugRoute,
+  ArtistsIndexRoute: ArtistsIndexRoute,
+  SongsIndexRoute: SongsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

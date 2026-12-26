@@ -26,17 +26,17 @@
 |---|---|---|---|
 | P-01 | Can guests browse? | Yes, public catalogue pages are readable | **Confirmed (26 Dec 2026)** |
 | P-02 | Must login be required to rate? | Yes, to enforce one rating/account/song | **Confirmed (26 Dec 2026)** |
-| P-03 | Can users edit their rating? | Yes; latest valid rating is counted | Rating backend |
+| P-03 | Can users edit their rating? | Yes; latest valid rating is counted | **Confirmed (27 Dec 2026)** |
 | P-04 | Are reactions/verdicts optional? | Yes | Rating UI |
 | P-05 | Initial reaction tag list and selection cap? | Small curated set; up to 3 optional tags is a candidate | Rating UI |
-| P-06 | Does a review require a rating? | No; keep review and quick rating separate | Review schema/UI |
-| P-07 | Album/project rating rules? | Separate album rating; do not silently average track ratings | Album ratings |
+| P-06 | Does a review require a rating? | No; keep review and quick rating separate | **Confirmed (27 Dec 2026)** |
+| P-07 | Album/project rating rules? | Separate album rating; do not silently average track ratings | **Confirmed (27 Dec 2026)** |
 | P-08 | Public community features at launch? | Posts, comments/replies, likes; polls/follows/bookmarks may be staged | Community module |
 | P-09 | Reply depth/structure? | Bounded thread depth for usability/moderation | Comment schema |
 | P-10 | Creator collaboration interaction? | Public listing, public expression of interest/comments; no private chat | Collaboration module |
 | P-11 | Beef source standard? | Source links, fact/claim/opinion labels and confidence/date notes | Beef module |
 | P-12 | Beef polls? | Optional public audience sentiment polls with clear dates and wording | Beef module |
-| P-13 | Initial geography/languages? | Define catalogue scope before seed data | Catalogue launch |
+| P-13 | Initial geography/languages? | Define catalogue scope before seed data | **Initial list set (27 Dec 2026):** Hindi, Punjabi, Urdu, English, Haryanvi, Marathi, Bengali, Tamil, Malayalam |
 | P-14 | Artist claim verification? | Admin-reviewed identity/authority check | Artist claims |
 | P-15 | User content upload scope? | Images only initially; no audio/video uploads | Storage implementation |
 
